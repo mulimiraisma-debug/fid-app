@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>FID Investment Ltd - V8.3 OFFLINE</title>
+<title>FID Investment Ltd - V8.7 OFFLINE</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:#f6f7f9;color:#111;padding-bottom:80px}
 header{background:#0a7a3c;color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:10}
@@ -13,28 +13,49 @@ h2{margin:4px 0 12px}label{font-size:13px;color:#444;display:block;margin-top:10
 input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin-top:4px;font-size:15px}
 button{width:100%;padding:12px;border:0;border-radius:10px;font-size:15px;margin-top:10px;cursor:pointer}
 .btn-green{background:#0a7a3c;color:#fff}.btn-grey{background:#eee}.btn-red{background:#c0392b;color:#fff}.btn-blue{background:#0b5ed7;color:#fff}
+.link{background:none;color:#0b5ed7;text-decoration:underline;font-size:14px;padding:8px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .stat{background:#eef7f1;border-radius:12px;padding:12px;text-align:center}.stat b{font-size:20px;display:block}
 .item{border:1px solid #eee;border-radius:12px;padding:11px;margin-top:10px}
 .small{font-size:12px;color:#666}.badge{background:#0a7a3c;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px}
-.badge-red{background:#c0392b}.badge-grey{background:#777}
+.badge-grey{background:#777}
 #bottomNav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;z-index:20}
 #bottomNav div{display:flex}#bottomNav button{background:none;padding:13px 2px;font-size:13px;margin:0;border-radius:0;color:#222}
-#bottomNav button.active{color:#0a7a3c;font-weight:700;border-top:3px solid #0a7a3c}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
-<header><b>FID Investment Ltd - V8.3 OFFLINE</b><small>V8.3 • Offline Ready • UGX</small><small id="whoLine"></small></header>
+<header><b>FID Investment Ltd - V8.7 OFFLINE</b><small>V8.7 • Offline Ready • UGX</small><small id="whoLine"></small></header>
 
 <div id="loginPage" class="card">
-<h2>Admin Login</h2>
+<h2>Login</h2>
 <label>Name</label><input id="loginName" placeholder="Enter your name" autocomplete="off">
 <label>PIN</label><input id="loginPin" type="password" inputmode="numeric" placeholder="****" autocomplete="off">
-<button class="btn-green" onclick="registerAdmin()">Register New Admin</button>
+<button class="btn-green" onclick="showRegister()">Register New Admin</button>
 <button class="btn-grey" onclick="doLogin()">Login</button>
+<button class="link" onclick="showForgot()">Forgot PIN?</button>
 <p class="small" id="adminCount">No admins yet</p>
-<p class="small">First person registers as Admin. Others register themselves with their own PIN.</p>
+</div>
+
+<div id="registerPage" class="card hidden">
+<h2>Register New Admin</h2>
+<label>Full name</label><input id="regName" placeholder="Full name" autocomplete="off">
+<label>Email / Phone No</label><input id="regContact" placeholder="Email or Phone No" autocomplete="off">
+<label>PIN</label><input id="regPin" type="password" inputmode="numeric" placeholder="****" autocomplete="off">
+<label>Confirm PIN</label><input id="regPin2" type="password" inputmode="numeric" placeholder="****" autocomplete="off">
+<button class="btn-green" onclick="registerAdmin()">Create Admin</button>
+<button class="btn-grey" onclick="showLogin()">Back to Login</button>
+</div>
+
+<div id="forgotPage" class="card hidden">
+<h2>Forgot PIN</h2>
+<label>Full name</label><input id="forName" placeholder="Your registered name" autocomplete="off">
+<label>Email / Phone No</label><input id="forContact" placeholder="Email or Phone No used at registration" autocomplete="off">
+<label>New PIN</label><input id="forPin" type="password" inputmode="numeric" placeholder="****" autocomplete="off">
+<label>Confirm New PIN</label><input id="forPin2" type="password" inputmode="numeric" placeholder="****" autocomplete="off">
+<button class="btn-green" onclick="resetPin()">Reset PIN</button>
+<button class="btn-grey" onclick="showLogin()">Back to Login</button>
+<p class="small">Enter the Email / Phone you used when you registered. It must match.</p>
 </div>
 
 <div id="app" class="hidden">
@@ -99,22 +120,38 @@ let db=JSON.parse(localStorage.getItem('fid_v83')||'{"admins":[],"capital":[],"l
 let current=null;
 function save(){localStorage.setItem('fid_v83',JSON.stringify(db));render();}
 function fmt(n){return Number(n||0).toLocaleString('en-UG')+' UGX'}
+function showRegister(){document.getElementById('loginPage').classList.add('hidden');document.getElementById('registerPage').classList.remove('hidden');document.getElementById('forgotPage').classList.add('hidden');}
+function showForgot(){document.getElementById('loginPage').classList.add('hidden');document.getElementById('registerPage').classList.add('hidden');document.getElementById('forgotPage').classList.remove('hidden');}
+function showLogin(){document.getElementById('registerPage').classList.add('hidden');document.getElementById('forgotPage').classList.add('hidden');document.getElementById('loginPage').classList.remove('hidden');}
 function registerAdmin(){
-let n=document.getElementById('loginName').value.trim(),p=document.getElementById('loginPin').value.trim();
-if(!n||!p) return alert('Enter Name and PIN');
+let n=document.getElementById('regName').value.trim(),c=document.getElementById('regContact').value.trim(),p=document.getElementById('regPin').value.trim(),p2=document.getElementById('regPin2').value.trim();
+if(!n||!c||!p||!p2) return alert('Fill all fields: Full name, Email/Phone, PIN, Confirm PIN');
+if(p!==p2) return alert('PIN and Confirm PIN do not match');
 if(db.admins.length>=5) return alert('Limit reached');
 if(db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase())) return alert('Admin already exists - Login');
-db.admins.push({name:n,pin:p});save();alert('Admin registered. Now Login.');updateAdminCount();
+db.admins.push({name:n,contact:c,pin:p});save();alert('Admin registered. Now Login.');
+document.getElementById('regName').value='';document.getElementById('regContact').value='';document.getElementById('regPin').value='';document.getElementById('regPin2').value='';
+document.getElementById('loginName').value=n;showLogin();updateAdminCount();
+}
+function resetPin(){
+let n=document.getElementById('forName').value.trim(),c=document.getElementById('forContact').value.trim(),p=document.getElementById('forPin').value.trim(),p2=document.getElementById('forPin2').value.trim();
+if(!n||!p||!p2) return alert('Fill Name, New PIN, Confirm PIN');
+if(p!==p2) return alert('New PIN and Confirm PIN do not match');
+let a=db.admins.find(x=>x.name.toLowerCase()===n.toLowerCase());
+if(!a) return alert('No admin with that name found');
+if(a.contact && a.contact.toLowerCase()!==c.toLowerCase()) return alert('Email / Phone does not match the one used at registration');
+if(!a.contact && !c) return alert('This old admin has no Email/Phone saved. Ask another admin to help, or register again.');
+a.pin=p;save();alert('PIN reset! Now Login with new PIN.');document.getElementById('loginName').value=n;document.getElementById('loginPin').value='';showLogin();
 }
 function doLogin(){
 let n=document.getElementById('loginName').value.trim(),p=document.getElementById('loginPin').value.trim();
 let a=db.admins.find(x=>x.name.toLowerCase()===n.toLowerCase()&&x.pin===p);
 if(!a) return alert('Wrong Name or PIN');
-current=a;document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').style.display='block';
+current=a;document.getElementById('loginPage').classList.add('hidden');document.getElementById('registerPage').classList.add('hidden');document.getElementById('forgotPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').style.display='block';
 document.getElementById('whoLine').innerText='Logged in: '+a.name;document.getElementById('welcomeName').innerText=a.name;document.getElementById('settingsWho').innerText=a.name;
 showPage('pageHome');render();
 }
-function logout(){current=null;document.getElementById('loginPage').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').style.display='none';document.getElementById('whoLine').innerText='';}
+function logout(){current=null;document.getElementById('loginPage').classList.remove('hidden');document.getElementById('registerPage').classList.add('hidden');document.getElementById('forgotPage').classList.add('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').style.display='none';document.getElementById('whoLine').innerText='';}
 function showPage(id){['pageHome','pageDashboard','pageCapital','pageLoans','pageSettings'].forEach(p=>document.getElementById(p).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0);render();}
 document.getElementById('capType').onchange=e=>{let isL=e.target.value==='Lender';document.getElementById('capNameLabel').style.display=isL?'block':'none';document.getElementById('capName').style.display=isL?'block':'none';};
 function addCapital(){
@@ -150,7 +187,7 @@ document.getElementById('hCollected').innerText=fmt(db.loans.reduce((s,l)=>s+l.p
 document.getElementById('capitalBreak').innerHTML=db.capital.map(c=>`<div class="item"><b>${c.name}</b> - ${fmt(c.amount)}<br><span class="small">${c.type} • ${c.date} • By ${c.by} ${c.note?'• '+c.note:''}</span></div>`).join('')||'No capital yet';
 document.getElementById('capitalList').innerHTML=document.getElementById('capitalBreak').innerHTML;
 document.getElementById('loansList').innerHTML=db.loans.slice().reverse().map(l=>`<div class="item"><b>${l.name}</b> <span class="badge ${l.status==='CLOSED'?'badge-grey':'badge'}">${l.status}</span><br>Principal ${fmt(l.principal)} + Fee ${fmt(l.fee)} + Interest ${fmt(l.interest)} = <b>${fmt(l.total)}</b><br><span class="small">Paid ${fmt(l.paid)} • Remaining ${fmt(l.total-l.paid)} • ${l.months} Month(s) @ ${l.rate}% • Loan ${l.date} → Due ${l.due} • ${l.phone} • ${l.notes||''} • By ${l.by}</span><br><div class="row">${l.status==='ACTIVE'?`<button class="btn-green" onclick="payLoan(${l.id})">Add Payment</button>`:''}<button class="btn-blue" onclick="renewLoan(${l.id})">Renew → New Loan</button></div></div>`).join('')||'No loans yet';
-document.getElementById('adminList').innerHTML=db.admins.map(a=>`<div class="item">${a.name}</div>`).join('');
+document.getElementById('adminList').innerHTML=db.admins.map(a=>`<div class="item">${a.name}${a.contact?' - '+a.contact:''}</div>`).join('');
 let m=document.getElementById('dashMonth').value;if(!m){m=new Date().toISOString().slice(0,7);document.getElementById('dashMonth').value=m;}
 let ml=db.loans.filter(l=>l.date.slice(0,7)===m);document.getElementById('dGiven').innerText=ml.length;document.getElementById('dLent').innerText=fmt(ml.reduce((s,l)=>s+l.principal,0));document.getElementById('dCollected').innerText=fmt(db.loans.reduce((s,l)=>s+l.paid,0));document.getElementById('dInterest').innerText=fmt(ml.reduce((s,l)=>s+l.interest,0));
 document.getElementById('dashList').innerHTML=ml.map(l=>`<div class="item">${l.name} - ${fmt(l.total)} - ${l.status}</div>`).join('')||'No loans this month';
