@@ -1,62 +1,163 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FID V8.1 Offline</title>
-<meta name="theme-color" content="#0a7a3a">
-<style>*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#fff;color:#111;padding-bottom:70px}header{background:#0a7a3a;color:#fff;padding:12px;text-align:center;position:sticky;top:0} .w{max-width:520px;margin:auto;padding:10px}.c{border:1px solid #ddd;border-radius:10px;padding:12px;margin-bottom:10px}button{background:#0a7a3a;color:#fff;border:0;border-radius:8px;padding:11px;width:100%;margin-top:7px}button.l{background:#eee;color:#111}button.g{background:#f2b705;color:#111}input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin-top:5px}label{font-size:12px;color:#444;margin-top:8px;display:block}.r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;max-width:520px;margin:auto}nav button{background:none;color:#111;margin:0;padding:11px 2px;font-size:11px}.h{display:none}.n{font-size:11px;color:#666}</style></head>
-<body><header><b>FID Investment Ltd - V8.1 OFFLINE</b><small id="who">UGX • Offline Ready</small></header>
-<div class="w">
-<div id="p-login" class="c"><h3>Admin Login</h3><label>Name</label><input id="an" placeholder="Frank"><label>PIN</label><input id="ap" type="password" maxlength="4" placeholder="****"><button onclick="reg()">Register New Admin (Max 5)</button><button class="l" onclick="log()">Login</button><p id="lm" class="n"></p><div id="al"></div></div>
-<div id="p-home" class="h"><div class="c" onclick="sh('capital')"><small>TOTAL CAPITAL - Tap for Details</small><h2 id="hC">UGX 0</h2><div class="r"><span>Lender</span><b id="hL">UGX 0</b></div><div class="r"><span>Admin (No Name)</span><b id="hA">UGX 0</b></div></div>
-<div class="c"><div class="r"><span>Loans Given</span><b id="hLo">UGX 0</b></div><div class="r"><span>Collected</span><b id="hCo">UGX 0</b></div><div class="r"><span>Outstanding</span><b id="hO">UGX 0</b></div><div class="r"><span>EARNED Profits</span><b id="hE">UGX 0</b></div><div class="r"><span>PENDING Profits</span><b id="hP">UGX 0</b></div><div class="r"><span>TOTAL Profits</span><b id="hT">UGX 0</b></div></div>
-<button onclick="sh('dashboard')">📊 DASHBOARD - Per Month</button><div class="c"><h3>Recent</h3><div id="rec"></div></div></div>
-<div id="p-dashboard" class="h"><div class="c"><h3>Dashboard - Per Month</h3><label>Month</label><input type="month" id="dm"><button onclick="render()">Show Month</button><div id="ds"></div></div><div class="c"><h3>All Months</h3><div id="am"></div></div></div>
-<div id="p-capital" class="h"><div class="c"><h3>Total Capital</h3><h2 id="cT">UGX 0</h2></div>
-<div class="c"><h3>Add Lender Capital</h3><label>Name</label><input id="ln" placeholder="Lender name"><label>Amount UGX</label><input id="la" type="number"><label>Date</label><input id="ld" type="date"><label>Interest %</label><input id="li" type="number"><label>Phone</label><input id="lp"><label>Duration Months</label><input id="ldu" type="number"><label>Due Date</label><input id="ldd" type="date"><button onclick="addL()">Add Lender</button></div>
-<div class="c"><h3>Add Admin Capital - NO NAME</h3><label>Amount UGX</label><input id="aa" type="number"><label>Date</label><input id="ad" type="date"><button onclick="addA()">Add Admin Capital</button></div>
-<div class="c"><h3>Lenders</h3><div id="ll"></div></div><div class="c"><h3>Admin Capital - No Names</h3><div id="acl"></div></div></div>
-<div id="p-loans" class="h"><div class="c"><h3>Create Loan</h3><label>Borrower Name</label><input id="bn"><label>Phone</label><input id="bp"><label>NIN</label><input id="bni"><label>Principal UGX</label><input id="pr" type="number"><label>Processing Fee UGX - Manual</label><input id="pf" type="number"><label>Months</label><input id="mo" type="number"><label>Interest Per Month %</label><input id="rt" type="number"><label>Loan Date - Manual</label><input id="ld2" type="date"><label>Due Date - Manual</label><input id="du" type="date"><label>Short Notes</label><textarea id="nt"></textarea><button onclick="mkLoan()">Create Loan</button></div>
-<div class="c"><h3>All Loans</h3><input id="sq" placeholder="Search..." oninput="render()"><div id="lol"></div></div></div>
-<div id="p-settings" class="h"><div class="c"><h3>Settings - Backup First!</h3><button onclick="share()">🔗 Share Live Link</button><button class="l" onclick="bak()">⬇ Download Backup JSON</button><label>Restore - Paste JSON</label><textarea id="rs"></textarea><button onclick="res()">Restore Backup</button><button class="l" onclick="logout()">Logout</button><p class="n">Offline: After first open, this page is saved. Open it with no Wi-Fi, it still opens.</p></div></div>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>FID Investment Ltd - V8.3 OFFLINE</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:#f6f7f9;color:#111;padding-bottom:80px}
+header{background:#0a7a3c;color:#fff;padding:14px;text-align:center;position:sticky;top:0;z-index:10}
+header b{font-size:19px}header small{display:block;opacity:.9}
+.card{background:#fff;margin:12px;border-radius:14px;padding:14px;box-shadow:0 1px 6px #0001}
+h2{margin:4px 0 12px}label{font-size:13px;color:#444;display:block;margin-top:10px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin-top:4px;font-size:15px}
+button{width:100%;padding:12px;border:0;border-radius:10px;font-size:15px;margin-top:10px;cursor:pointer}
+.btn-green{background:#0a7a3c;color:#fff}.btn-grey{background:#eee}.btn-red{background:#c0392b;color:#fff}.btn-blue{background:#0b5ed7;color:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.stat{background:#eef7f1;border-radius:12px;padding:12px;text-align:center}.stat b{font-size:20px;display:block}
+.item{border:1px solid #eee;border-radius:12px;padding:11px;margin-top:10px}
+.small{font-size:12px;color:#666}.badge{background:#0a7a3c;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px}
+.badge-red{background:#c0392b}.badge-grey{background:#777}
+#bottomNav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;z-index:20}
+#bottomNav div{display:flex}#bottomNav button{background:none;padding:13px 2px;font-size:13px;margin:0;border-radius:0;color:#222}
+#bottomNav button.active{color:#0a7a3c;font-weight:700;border-top:3px solid #0a7a3c}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><b>FID Investment Ltd - V8.3 OFFLINE</b><small>V8.3 • Offline Ready • UGX</small><small id="whoLine"></small></header>
+
+<div id="loginPage" class="card">
+<h2>Admin Login</h2>
+<label>Name</label><input id="loginName" placeholder="Enter your name" autocomplete="off">
+<label>PIN</label><input id="loginPin" type="password" inputmode="numeric" placeholder="****" autocomplete="off">
+<button class="btn-green" onclick="registerAdmin()">Register New Admin</button>
+<button class="btn-grey" onclick="doLogin()">Login</button>
+<p class="small" id="adminCount">No admins yet</p>
+<p class="small">First person registers as Admin. Others register themselves with their own PIN.</p>
 </div>
-<nav><button onclick="sh('home')">Home</button><button onclick="sh('dashboard')">Dashboard</button><button onclick="sh('capital')">Capital</button><button onclick="sh('loans')">Loans</button><button onclick="sh('settings')">Settings</button></nav>
+
+<div id="app" class="hidden">
+<div id="pageHome">
+<div class="card"><h2>Home</h2><p>Welcome, <b id="welcomeName"></b></p>
+<div class="row"><div class="stat"><span>Total Capital</span><b id="hCapital">0 UGX</b><small>Tap for details ↓</small></div><div class="stat"><span>Active Loans</span><b id="hActive">0</b></div></div>
+<div class="row"><div class="stat"><span>Total Lent</span><b id="hLent">0 UGX</b></div><div class="stat"><span>Collected</span><b id="hCollected">0 UGX</b></div></div>
+<button class="btn-blue" onclick="showPage('pageCapital')">View Capital Details</button>
+<button class="btn-green" onclick="showPage('pageLoans')">+ Add New Loan</button></div>
+<div class="card"><h2>Capital Breakdown</h2><div id="capitalBreak"></div></div>
+</div>
+
+<div id="pageDashboard" class="hidden"><div class="card"><h2>Dashboard - Per Month</h2>
+<label>Select Month</label><input type="month" id="dashMonth">
+<div class="row"><div class="stat"><span>Loans Given</span><b id="dGiven">0</b></div><div class="stat"><span>Amount Lent</span><b id="dLent">0 UGX</b></div></div>
+<div class="row"><div class="stat"><span>Collected</span><b id="dCollected">0 UGX</b></div><div class="stat"><span>Interest</span><b id="dInterest">0 UGX</b></div></div>
+<div id="dashList"></div></div></div>
+
+<div id="pageCapital" class="hidden"><div class="card"><h2>Add Capital</h2>
+<label>Type</label><select id="capType"><option value="Lender">Lender - WITH Name</option><option value="Admin">Admin - WITHOUT Name</option></select>
+<label id="capNameLabel">Lender Name</label><input id="capName" placeholder="Lender name" autocomplete="off">
+<label>Amount (UGX)</label><input id="capAmount" type="number" placeholder="e.g. 500000">
+<label>Date</label><input id="capDate" type="date">
+<label>Note</label><input id="capNote" placeholder="Optional note">
+<button class="btn-green" onclick="addCapital()">Add Capital</button></div>
+<div class="card"><h2>Capital List</h2><div id="capitalList"></div></div></div>
+
+<div id="pageLoans" class="hidden"><div class="card"><h2>Add New Loan</h2>
+<label>Borrower Name</label><input id="loanName" placeholder="Full name" autocomplete="off">
+<label>Phone</label><input id="loanPhone" placeholder="07...">
+<label>Principal (UGX)</label><input id="loanPrincipal" type="number" placeholder="e.g. 500000">
+<label>Processing Fee (UGX) - Manual</label><input id="loanFee" type="number" placeholder="e.g. 20000" value="0">
+<label>Interest Per Month (%)</label><input id="loanRate" type="number" placeholder="e.g. 10" value="10">
+<label>Duration (Months)</label><input id="loanMonths" type="number" placeholder="e.g. 3" value="1">
+<label>Loan Date - Manual</label><input id="loanDate" type="date">
+<label>Due Date - Manual</label><input id="loanDue" type="date">
+<label>Short Notes</label><textarea id="loanNotes" placeholder="e.g. Boda, Shop, ID taken..."></textarea>
+<button class="btn-green" onclick="addLoan()">Save Loan</button></div>
+<div class="card"><h2>Loans List</h2><div id="loansList"></div></div></div>
+
+<div id="pageSettings" class="hidden"><div class="card"><h2>Settings</h2>
+<p class="small">Logged in as: <b id="settingsWho"></b></p>
+<button class="btn-blue" onclick="shareLink()">Share Live Link</button>
+<button class="btn-green" onclick="exportBackup()">Download All Backup (JSON)</button>
+<label>Restore Backup - Paste JSON</label><textarea id="restoreText" placeholder="Paste backup JSON here"></textarea>
+<button class="btn-grey" onclick="restoreBackup()">Restore Backup</button>
+<button class="btn-red" onclick="logout()">Logout</button>
+<p class="small">Backup includes Admins, Capital, Loans. Save it safely.</p></div>
+<div class="card"><h2>Admins</h2><div id="adminList"></div></div></div>
+</div>
+
+<nav id="bottomNav"><div>
+<button onclick="showPage('pageHome')">Home</button>
+<button onclick="showPage('pageDashboard')">Dashboard</button>
+<button onclick="showPage('pageCapital')">Capital</button>
+<button onclick="showPage('pageLoans')">Loans</button>
+<button onclick="showPage('pageSettings')">Settings</button>
+</div></nav>
+
 <script>
-let S=JSON.parse(localStorage.getItem('fid81')||'{"admins":[],"lenders":[],"acaps":[],"loans":[],"cur":null}');
-function sv(){localStorage.setItem('fid81',JSON.stringify(S));render();}
-function f(n){return 'UGX '+(+n||0).toLocaleString()}
-function sh(p){['home','dashboard','capital','loans','settings','login'].forEach(x=>{let e=document.getElementById('p-'+x);if(e)e.classList.toggle('h',x!==p)});if(p!=='login')document.getElementById('p-login').classList.add('h');render();}
-function reg(){let n=document.getElementById('an').value.trim(),p=document.getElementById('ap').value.trim();if(!n||!p)return alert('Name + PIN');if(S.admins.length>=5)return alert('Max 5');if(S.admins.find(a=>a.name.toLowerCase()===n.toLowerCase()))return alert('Exists - Login');S.admins.push({name:n,pin:p});S.cur=n;sv();sh('home');}
-function log(){let n=document.getElementById('an').value.trim(),p=document.getElementById('ap').value.trim();let a=S.admins.find(x=>x.name.toLowerCase()===n.toLowerCase()&&x.pin===p);if(!a)return alert('Wrong PIN');S.cur=a.name;sv();sh('home');}
-function logout(){S.cur=null;sv();sh('login');}
-function addL(){let o={name:document.getElementById('ln').value,amount:+document.getElementById('la').value||0,date:document.getElementById('ld').value,interest:+document.getElementById('li').value||0,phone:document.getElementById('lp').value,duration:+document.getElementById('ldu').value||0,due:document.getElementById('ldd').value};if(!o.name||!o.amount)return alert('Name + Amount');S.lenders.push(o);sv();alert('Lender added');}
-function addA(){let o={amount:+document.getElementById('aa').value||0,date:document.getElementById('ad').value};if(!o.amount)return alert('Amount');S.acaps.push(o);sv();alert('Admin Capital added - No Name');}
-function mkLoan(){let p=+document.getElementById('pr').value||0,pf=+document.getElementById('pf').value||0,m=+document.getElementById('mo').value||0,r=+document.getElementById('rt').value||0,nm=document.getElementById('bn').value.trim();if(!nm||!p)return alert('Name + Principal');let intr=p*r/100*m;S.loans.push({id:Date.now(),b:nm,ph:document.getElementById('bp').value,nin:document.getElementById('bni').value,pr:p,pf:pf,mo:m,rt:r,intr:intr,total:p+intr+pf,paid:0,date:document.getElementById('ld2').value,due:document.getElementById('du').value,notes:document.getElementById('nt').value,status:'Active'});sv();alert('Loan Created Total '+f(p+intr+pf));}
-function pay(id){let a=+prompt('Payment UGX:');if(!a)return;let l=S.loans.find(x=>x.id===id);l.paid+=a;if(l.paid>=l.total){l.status='Fully Paid';l.paid=l.total;alert('Fully Paid = CLOSED');}sv();}
-function renew(id){let o=S.loans.find(x=>x.id===id);document.getElementById('bn').value=o.b;document.getElementById('bp').value=o.ph||'';document.getElementById('bni').value=o.nin||'';sh('loans');alert('Renew: Same person kept. Enter NEW Principal, Fee, Months, Interest, Dates. Old loan stays CLOSED.');}
-function delL(id){if(confirm('Delete loan?')){S.loans=S.loans.filter(x=>x.id!==id);sv();}}
-function share(){let u='https://mulimiraisma-debug.github.io/fid-app/';if(navigator.share)navigator.share({url:u});else prompt('Copy Link:',u);}
-function bak(){let b=new Blob([JSON.stringify(S)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='FID_V81_Backup.json';a.click();}
-function res(){try{S=JSON.parse(document.getElementById('rs').value);sv();alert('Restored');}catch(e){alert('Invalid backup');}}
-function mk(d){return (d||'').slice(0,7)}
-function render(){
-let lc=S.lenders.reduce((s,x)=>s+x.amount,0),ac=S.acaps.reduce((s,x)=>s+x.amount,0),tc=lc+ac;
-let col=S.loans.reduce((s,l)=>s+l.paid,0),out=S.loans.filter(l=>l.status==='Active').reduce((s,l)=>s+(l.total-l.paid),0);
-let ear=S.loans.filter(l=>l.status==='Fully Paid').reduce((s,l)=>s+l.intr+l.pf,0),pen=S.loans.filter(l=>l.status==='Active').reduce((s,l)=>s+l.intr+l.pf,0);
-let set=(id,v)=>{let e=document.getElementById(id);if(e)e.innerText=v};
-set('hC',f(tc));set('hL',f(lc));set('hA',f(ac));set('cT',f(tc));set('hLo',f(S.loans.reduce((s,l)=>s+l.total,0)));set('hCo',f(col));set('hO',f(out));set('hE',f(ear));set('hP',f(pen));set('hT',f(ear+pen));
-document.getElementById('who').innerText=S.cur?('Logged in: '+S.cur+' • Offline Ready'):'V8.1 • Offline Ready';
-document.getElementById('al').innerHTML=S.admins.map(a=>'<div class="r"><span>'+a.name+'</span><span>Admin</span></div>').join('')||'No admins yet';
-document.getElementById('ll').innerHTML=S.lenders.map((l,i)=>'<div class="r"><span><b>'+l.name+'</b><br><small>'+f(l.amount)+' • '+l.date+' • '+l.interest+'% • '+l.due+'</small></span><button style="width:auto" onclick="S.lenders.splice('+i+',1);sv()">Del</button></div>').join('')||'None';
-document.getElementById('acl').innerHTML=S.acaps.map((c,i)=>'<div class="r"><span>'+f(c.amount)+' • '+c.date+'</span><button style="width:auto" onclick="S.acaps.splice('+i+',1);sv()">Del</button></div>').join('')||'None';
-let q=(document.getElementById('sq').value||'').toLowerCase();
-document.getElementById('lol').innerHTML=S.loans.filter(l=>l.b.toLowerCase().includes(q)).map(l=>'<div class="c"><b>'+l.b+'</b> • '+l.status+'<br><small>Date '+l.date+' • Due '+l.due+' • '+l.mo+' Months • '+l.rt+'% / month<br>Principal '+f(l.pr)+' • Interest '+f(l.intr)+' • Proc '+f(l.pf)+' • Total '+f(l.total)+'<br>Paid '+f(l.paid)+' • Balance '+f(l.total-l.paid)+'<br>Notes: '+(l.notes||'-')+'</small><button onclick="pay('+l.id+')">+ Record Payment</button>'+(l.status==='Fully Paid'?'<button class="g" onclick="renew('+l.id+')">🔁 Renew - Same Person</button>':'')+'<button class="l" onclick="delL('+l.id+')">Delete</button></div>').join('')||'No loans';
-document.getElementById('rec').innerHTML=S.loans.slice(-5).reverse().map(l=>'<div class="r"><span>'+l.b+'</span><b>'+f(l.total)+' • '+l.status+'</b></div>').join('')||'No activity';
-let sel=document.getElementById('dm').value||new Date().toISOString().slice(0,7);
-let im=S.loans.filter(l=>mk(l.date)===sel),cm=S.lenders.filter(l=>mk(l.date)===sel).reduce((s,x)=>s+x.amount,0)+S.acaps.filter(c=>mk(c.date)===sel).reduce((s,x)=>s+x.amount,0);
-document.getElementById('ds').innerHTML='<div class="r"><span>'+sel+'</span><b>Month</b></div><div class="r"><span>Capital Added</span><b>'+f(cm)+'</b></div><div class="r"><span>Loans Given</span><b>'+f(im.reduce((s,l)=>s+l.total,0))+'</b></div><div class="r"><span>Interest</span><b>'+f(im.reduce((s,l)=>s+l.intr,0))+'</b></div><div class="r"><span>Processing Fees</span><b>'+f(im.reduce((s,l)=>s+l.pf,0))+'</b></div>';
-let ms=[...new Set([...S.loans.map(l=>mk(l.date)),...S.lenders.map(l=>mk(l.date))])].filter(Boolean).sort().reverse();
-document.getElementById('am').innerHTML=ms.map(m=>{let lm=S.loans.filter(l=>mk(l.date)===m);return '<div class="r"><span>'+m+'</span><b>'+f(lm.reduce((s,l)=>s+l.total,0))+'</b></div>'}).join('')||'No months';
+let db=JSON.parse(localStorage.getItem('fid_v83')||'{"admins":[],"capital":[],"loans":[]}');
+let current=null;
+function save(){localStorage.setItem('fid_v83',JSON.stringify(db));render();}
+function fmt(n){return Number(n||0).toLocaleString('en-UG')+' UGX'}
+function registerAdmin(){
+let n=document.getElementById('loginName').value.trim(),p=document.getElementById('loginPin').value.trim();
+if(!n||!p) return alert('Enter Name and PIN');
+if(db.admins.length>=5) return alert('Limit reached');
+if(db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase())) return alert('Admin already exists - Login');
+db.admins.push({name:n,pin:p});save();alert('Admin registered. Now Login.');updateAdminCount();
 }
-// OFFLINE CACHE - Like WhatsApp: save page so it opens without internet
-if('serviceWorker' in navigator){try{let sw="self.addEventListener('install',e=>{e.waitUntil(caches.open('fid81').then(c=>c.addAll([location.href]))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match(location.href))))});";let b=new Blob([sw],{type:'text/javascript'});let u=URL.createObjectURL(b);navigator.serviceWorker.register(u).catch(()=>{});}catch(e){}}
-if(!S.cur)sh('login');else sh('home');render();
-</script></body></html>
+function doLogin(){
+let n=document.getElementById('loginName').value.trim(),p=document.getElementById('loginPin').value.trim();
+let a=db.admins.find(x=>x.name.toLowerCase()===n.toLowerCase()&&x.pin===p);
+if(!a) return alert('Wrong Name or PIN');
+current=a;document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').style.display='block';
+document.getElementById('whoLine').innerText='Logged in: '+a.name;document.getElementById('welcomeName').innerText=a.name;document.getElementById('settingsWho').innerText=a.name;
+showPage('pageHome');render();
+}
+function logout(){current=null;document.getElementById('loginPage').classList.remove('hidden');document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').style.display='none';document.getElementById('whoLine').innerText='';}
+function showPage(id){['pageHome','pageDashboard','pageCapital','pageLoans','pageSettings'].forEach(p=>document.getElementById(p).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0);render();}
+document.getElementById('capType').onchange=e=>{let isL=e.target.value==='Lender';document.getElementById('capNameLabel').style.display=isL?'block':'none';document.getElementById('capName').style.display=isL?'block':'none';};
+function addCapital(){
+let t=document.getElementById('capType').value,n=document.getElementById('capName').value.trim(),amt=+document.getElementById('capAmount').value,d=document.getElementById('capDate').value||new Date().toISOString().slice(0,10),note=document.getElementById('capNote').value.trim();
+if(!amt) return alert('Enter Amount');if(t==='Lender'&&!n) return alert('Enter Lender Name');
+db.capital.push({id:Date.now(),type:t,name:t==='Lender'?n:'Admin - '+current.name,amount:amt,date:d,note:note,by:current.name});save();alert('Capital added');document.getElementById('capAmount').value='';document.getElementById('capName').value='';
+}
+function addLoan(){
+let name=document.getElementById('loanName').value.trim(),phone=document.getElementById('loanPhone').value.trim(),pr=+document.getElementById('loanPrincipal').value,fee=+document.getElementById('loanFee').value||0,rate=+document.getElementById('loanRate').value||0,mo=+document.getElementById('loanMonths').value||1,ld=document.getElementById('loanDate').value||new Date().toISOString().slice(0,10),due=document.getElementById('loanDue').value,notes=document.getElementById('loanNotes').value.trim();
+if(!name||!pr) return alert('Enter Borrower and Principal');if(!due) return alert('Enter Due Date');
+let interest=Math.round(pr*rate/100*mo);let total=pr+fee+interest;
+db.loans.push({id:Date.now(),name,phone,principal:pr,fee,rate,months:mo,interest,total,paid:0,date:ld,due,notes,status:'ACTIVE',by:current.name});save();alert('Loan saved. Total to pay: '+fmt(total));
+}
+function payLoan(id){
+let l=db.loans.find(x=>x.id===id);let amt=prompt('How much paid? (UGX) Remaining: '+fmt(l.total-l.paid));if(!amt) return;amt=+amt;l.paid+=amt;
+if(l.paid>=l.total){l.status='CLOSED';l.paid=l.total;alert('Fully Paid = CLOSED');}save();
+}
+function renewLoan(id){
+let old=db.loans.find(x=>x.id===id);if(!confirm('Renew '+old.name+' as new loan?')) return;
+document.getElementById('loanName').value=old.name;document.getElementById('loanPhone').value=old.phone;document.getElementById('loanPrincipal').value=old.principal;document.getElementById('loanFee').value=old.fee;document.getElementById('loanRate').value=old.rate;document.getElementById('loanMonths').value=old.months;
+showPage('pageLoans');alert('Details copied. Set new Dates and Save as New Loan.');
+}
+function shareLink(){let link=location.href;if(navigator.share){navigator.share({title:'FID App',url:link})}else{navigator.clipboard.writeText(link);alert('Link copied: '+link)}}
+function exportBackup(){let b=new Blob([JSON.stringify(db)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='FID-Backup-V83.json';a.click();}
+function restoreBackup(){try{db=JSON.parse(document.getElementById('restoreText').value);save();alert('Restored! Login again.');logout();}catch(e){alert('Invalid JSON')}}
+function updateAdminCount(){document.getElementById('adminCount').innerText=db.admins.length?db.admins.length+' admin(s) registered: '+db.admins.map(a=>a.name).join(', '):'No admins yet';}
+function render(){
+updateAdminCount();
+let cap=db.capital.reduce((s,c)=>s+c.amount,0);document.getElementById('hCapital').innerText=fmt(cap);
+document.getElementById('hActive').innerText=db.loans.filter(l=>l.status==='ACTIVE').length;
+document.getElementById('hLent').innerText=fmt(db.loans.reduce((s,l)=>s+l.principal,0));
+document.getElementById('hCollected').innerText=fmt(db.loans.reduce((s,l)=>s+l.paid,0));
+document.getElementById('capitalBreak').innerHTML=db.capital.map(c=>`<div class="item"><b>${c.name}</b> - ${fmt(c.amount)}<br><span class="small">${c.type} • ${c.date} • By ${c.by} ${c.note?'• '+c.note:''}</span></div>`).join('')||'No capital yet';
+document.getElementById('capitalList').innerHTML=document.getElementById('capitalBreak').innerHTML;
+document.getElementById('loansList').innerHTML=db.loans.slice().reverse().map(l=>`<div class="item"><b>${l.name}</b> <span class="badge ${l.status==='CLOSED'?'badge-grey':'badge'}">${l.status}</span><br>Principal ${fmt(l.principal)} + Fee ${fmt(l.fee)} + Interest ${fmt(l.interest)} = <b>${fmt(l.total)}</b><br><span class="small">Paid ${fmt(l.paid)} • Remaining ${fmt(l.total-l.paid)} • ${l.months} Month(s) @ ${l.rate}% • Loan ${l.date} → Due ${l.due} • ${l.phone} • ${l.notes||''} • By ${l.by}</span><br><div class="row">${l.status==='ACTIVE'?`<button class="btn-green" onclick="payLoan(${l.id})">Add Payment</button>`:''}<button class="btn-blue" onclick="renewLoan(${l.id})">Renew → New Loan</button></div></div>`).join('')||'No loans yet';
+document.getElementById('adminList').innerHTML=db.admins.map(a=>`<div class="item">${a.name}</div>`).join('');
+let m=document.getElementById('dashMonth').value;if(!m){m=new Date().toISOString().slice(0,7);document.getElementById('dashMonth').value=m;}
+let ml=db.loans.filter(l=>l.date.slice(0,7)===m);document.getElementById('dGiven').innerText=ml.length;document.getElementById('dLent').innerText=fmt(ml.reduce((s,l)=>s+l.principal,0));document.getElementById('dCollected').innerText=fmt(db.loans.reduce((s,l)=>s+l.paid,0));document.getElementById('dInterest').innerText=fmt(ml.reduce((s,l)=>s+l.interest,0));
+document.getElementById('dashList').innerHTML=ml.map(l=>`<div class="item">${l.name} - ${fmt(l.total)} - ${l.status}</div>`).join('')||'No loans this month';
+document.getElementById('capDate').value=document.getElementById('capDate').value||new Date().toISOString().slice(0,10);
+document.getElementById('loanDate').value=document.getElementById('loanDate').value||new Date().toISOString().slice(0,10);
+}
+document.getElementById('dashMonth').onchange=render;render();
+</script>
+</body>
+</html>
