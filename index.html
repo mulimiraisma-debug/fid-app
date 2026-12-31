@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FID V9</title>
+<title>FID INVESTMENT LTD</title>
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#111}
-header{background:#0b6e4f;color:#fff;padding:16px;font-size:20px;font-weight:bold}
+header{background:#0b6e4f;color:#fff;padding:16px;font-size:20px;font-weight:bold;text-align:center;letter-spacing:1px}
 .card{background:#fff;margin:12px;padding:16px;border-radius:12px;box-shadow:0 1px 4px #0002}
 input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
 button{background:#0b6e4f;color:#fff;border:0;font-weight:bold;cursor:pointer}
@@ -15,19 +15,18 @@ nav button{flex:1;padding:10px 4px;font-size:14px}
 .switch input{width:auto;transform:scale(1.5)}
 small{color:#555}
 </style></head><body>
-<header>FID V9 - Online Sync</header>
-
+<header>FID INVESTMENT LTD</header>
 <div id="auth" class="card">
 <h3 id="authTitle">Login</h3>
-<input id="name" placeholder="Isima / Name">
-<input id="contact" placeholder="Contact (Register only)" class="hidden">
+<input id="name" placeholder="Name / Email">
 <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
-<button onclick="login()">Login</button>
-<button class="blue" onclick="toggleRegister()" id="regBtn">Register New Admin</button>
+<input id="confirmPin" type="password" inputmode="numeric" placeholder="Confirm PIN" class="hidden">
+<button id="loginBtn" onclick="login()">Login</button>
+<button id="doRegBtn" class="blue hidden" onclick="doRegister()">Register Now</button>
+<button class="gray" id="toggleBtn" onclick="toggleRegister()">Register New Admin</button>
 <button class="gray" onclick="forgot()">Forgot PIN?</button>
-<p><small id="authMsg"></small></p>
+<p><small id="authMsg" style="color:#c0392b"></small></p>
 </div>
-
 <div id="app" class="hidden">
 <nav>
 <button onclick="show('home')">Home</button>
@@ -35,35 +34,27 @@ small{color:#555}
 <button onclick="show('loans')">Loans</button>
 <button onclick="show('settings')">Settings</button>
 </nav>
-
 <div id="home" class="card"><h3>Home</h3><div id="summary"></div></div>
-
 <div id="capital" class="card hidden"><h3>Capital</h3>
 <select id="capType"><option>Capital In</option><option>Capital Out</option></select>
 <input id="capName" placeholder="Name"><input id="capAmount" type="number" placeholder="Amount">
 <input id="capDate" type="date"><input id="capNote" placeholder="Note">
 <button onclick="addCapital()">Add Capital</button><div id="capList"></div></div>
-
 <div id="loans" class="card hidden"><h3>Loans</h3>
 <input id="loanName" placeholder="Client Name"><input id="loanPhone" placeholder="Phone">
 <input id="principal" type="number" placeholder="Principal"><input id="fee" type="number" placeholder="Fee">
 <input id="rate" type="number" placeholder="Rate %"><input id="months" type="number" placeholder="Months">
 <input id="loanDate" type="date"><input id="due" type="date"><input id="loanNotes" placeholder="Notes">
 <button onclick="addLoan()">Add Loan</button><div id="loanList"></div></div>
-
 <div id="settings" class="card hidden"><h3>Settings</h3>
-<p>Logged in as: <b id="who"></b></p>
-<hr><h4>Sync</h4>
+<p>Logged in as: <b id="who"></b></p><hr><h4>Sync</h4>
 <div class="switch"><span>Auto Sync</span><input type="checkbox" id="autoSync" onchange="setAuto()"></div>
 <button class="blue" onclick="syncNow(true)">🔄 Sync Now</button>
-<p><small>Last Sync: <span id="lastSync">Never</span><br>Status: <span id="syncStatus">Ready</span></small></p>
-<hr>
+<p><small>Last Sync: <span id="lastSync">Never</span><br>Status: <span id="syncStatus">Ready</span></small></p><hr>
 <button onclick="shareLink()">Share Live Link</button>
 <button class="gray" onclick="backup()">Download All Backup</button>
 <button class="red" onclick="logout()">Logout</button>
-</div>
-</div>
-
+</div></div>
 <script>
 const SUPABASE_URL="https://pcygnhmmmgvfxixnbf.supabase.co";
 const SUPABASE_KEY="sb_publishable_48M7Bgggt_bfYnO4lJKubw_OA7YsS_P";
@@ -76,36 +67,47 @@ function headers(){return{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABA
 async function pushTable(table,rows){if(!rows.length)return;await fetch(SUPABASE_URL+"/rest/v1/"+table,{method:"POST",headers:headers(),body:JSON.stringify(rows)})}
 async function pullTable(table){let r=await fetch(SUPABASE_URL+"/rest/v1/"+table+"?select=*",{headers:headers()});if(!r.ok)throw new Error(table);return await r.json()}
 async function syncNow(manual){
- const st=document.getElementById("syncStatus");st.textContent="⏳ Syncing...";
+ const st=document.getElementById("syncStatus");if(st)st.textContent="⏳ Syncing...";
  try{
   await pushTable("admins",db.admins.map(a=>({name:a.name,contact:a.contact||"",pin:a.pin})));
-  await pushTable("capital",db.capital);
-  await pushTable("loans",db.loans);
+  await pushTable("capital",db.capital);await pushTable("loans",db.loans);
   let [a,c,l]=await Promise.all([pullTable("admins"),pullTable("capital"),pullTable("loans")]);
-  if(a.length)db.admins=a; db.capital=c; db.loans=l;
-  localStorage.setItem("fid_v9",JSON.stringify(db));
+  if(a.length)db.admins=a;db.capital=c;db.loans=l;localStorage.setItem("fid_v9",JSON.stringify(db));
   let t=new Date().toLocaleTimeString();localStorage.setItem("fid_last",t);
-  document.getElementById("lastSync").textContent=t;st.textContent="✅ Synced";render();
-  if(manual)alert("Sync Done ✅");
- }catch(e){st.textContent="❌ Offline / Sync failed";if(manual)alert("Sync failed. Check internet and try again.")}
+  if(document.getElementById("lastSync"))document.getElementById("lastSync").textContent=t;
+  if(st)st.textContent="✅ Synced";render();if(manual)alert("Sync Done ✅");
+ }catch(e){if(st)st.textContent="❌ Offline / Sync failed";if(manual)alert("Sync failed. Check internet and try again.")}
 }
 function setAuto(){auto=document.getElementById("autoSync").checked;localStorage.setItem("fid_auto",auto?"on":"off");alert("Auto Sync "+(auto?"ON":"OFF"));if(auto)syncNow(false)}
 let registering=false;
-function toggleRegister(){registering=!registering;document.getElementById("contact").classList.toggle("hidden",!registering);document.getElementById("authTitle").textContent=registering?"Register":"Login";document.getElementById("regBtn").textContent=registering?"Register Now":"Register New Admin";if(registering&&auto)syncNow(false)}
+function toggleRegister(){
+ registering=!registering;
+ document.getElementById("confirmPin").classList.toggle("hidden",!registering);
+ document.getElementById("loginBtn").classList.toggle("hidden",registering);
+ document.getElementById("doRegBtn").classList.toggle("hidden",!registering);
+ document.getElementById("authTitle").textContent=registering?"Register":"Login";
+ document.getElementById("toggleBtn").textContent=registering?"Back to Login":"Register New Admin";
+ document.getElementById("authMsg").textContent="";
+ document.getElementById("confirmPin").value="";
+ if(registering&&auto)syncNow(false);
+}
+async function doRegister(){
+ let n=document.getElementById("name").value.trim(),p=document.getElementById("pin").value.trim(),cp=document.getElementById("confirmPin").value.trim();
+ if(!n||!p||!cp){document.getElementById("authMsg").textContent="Fill all 3 boxes: Name / Email, PIN, Confirm PIN";return}
+ if(p!==cp){document.getElementById("authMsg").textContent="PINs do not match. Type same PIN in box 2 and box 3.";return}
+ if(p.length<3){document.getElementById("authMsg").textContent="PIN must be at least 3 digits";return}
+ if(auto)await syncNow(false);
+ if(db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase())){document.getElementById("authMsg").textContent="This Name / Email is already registered. Tap Back to Login and Login.";return}
+ db.admins.push({name:n,contact:"",pin:p});user=n;localStorage.setItem("fid_user",user);save();enter();
+}
 async function login(){
  if(auto)await syncNow(false);
- let n=nameEl().trim(),p=document.getElementById("pin").value.trim();
- if(registering){
-   if(!n||!p)return alert("Enter Name and PIN");
-   if(db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase()))return alert("Name already registered. Login instead.");
-   db.admins.push({name:n,contact:document.getElementById("contact").value,pin:p});user=n;localStorage.setItem("fid_user",user);save();enter();return;
- }
+ let n=document.getElementById("name").value.trim(),p=document.getElementById("pin").value.trim();
  let a=db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase()&&String(a.pin)===p);
- if(!a)return alert("Wrong Name or PIN. If new, Register first, or tap Sync Now in Settings after login on other device.");
+ if(!a){document.getElementById("authMsg").textContent="Wrong Name / Email or PIN. If new, tap Register New Admin.";return}
  user=a.name;localStorage.setItem("fid_user",user);enter();
 }
-function nameEl(){return document.getElementById("name").value}
-function forgot(){let n=nameEl().trim();let a=db.admins.find(x=>x.name.toLowerCase()===n.toLowerCase());alert(a?("Contact admin for PIN reset. Contact on file: "+(a.contact||"none")):"Name not found. Check spelling or Sync first.")}
+function forgot(){let n=document.getElementById("name").value.trim();let a=db.admins.find(x=>x.name.toLowerCase()===n.toLowerCase());alert(a?"Your account exists. Ask admin to reset your PIN.":"Enter your Name / Email first, then tap Forgot PIN?")}
 function enter(){document.getElementById("auth").classList.add("hidden");document.getElementById("app").classList.remove("hidden");document.getElementById("who").textContent=user;document.getElementById("lastSync").textContent=localStorage.getItem("fid_last")||"Never";render();if(auto)syncNow(false)}
 function logout(){localStorage.removeItem("fid_user");location.reload()}
 function show(id){["home","capital","loans","settings"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
@@ -121,6 +123,5 @@ function render(){
 }
 function shareLink(){navigator.clipboard&&navigator.clipboard.writeText(location.href);alert("Link copied: "+location.href)}
 function backup(){let b=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FID-backup.json";a.click()}
-if(user){enter()}
-render();
+if(user){enter()}render();
 </script></body></html>
