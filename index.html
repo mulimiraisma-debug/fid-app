@@ -11,7 +11,7 @@ header b{font-size:24px}header div{font-size:14px;opacity:.9}
 .tile small{font-size:15px}.tile b{font-size:22px;display:block}
 input,select,button{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #ccc;font-size:17px}
 button{background:#0b7a43;color:#fff;border:0;font-weight:bold;cursor:pointer}
-button.blue{background:#1769aa}button.gray{background:#555}button.red{background:#c0392b}button:disabled{opacity:.5}
+button.blue{background:#1769aa}button.gray{background:#555}button.red{background:#c0392b}button:disabled{opacity:.4}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:10}
 nav button{background:none;color:#333;font-weight:normal;padding:14px 2px;font-size:14px}
 nav button.active{color:#0b7a43;font-weight:bold}
@@ -19,8 +19,10 @@ nav button.active{color:#0b7a43;font-weight:bold}
 .switch{display:flex;justify-content:space-between;align-items:center;font-weight:bold}
 .switch input{width:auto;transform:scale(1.5)}small{color:#555}
 .locked{background:#fff8e1;border:2px solid #f0b429;padding:14px;border-radius:12px;font-size:14px;line-height:1.6}
+.selBox{width:22px;height:22px;transform:scale(1.4);margin:0 8px 0 0;accent-color:#c0392b}
+.selRow{display:flex;align-items:flex-start;gap:6px}
 </style></head><body>
-<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V10.4 • UGX • Logged in: <span id="headUser">-</span></div></header>
+<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V10.6 • UGX • Logged in: <span id="headUser">-</span></div></header>
 
 <div id="auth" class="card">
 <h2 id="authTitle" style="font-size:26px;margin:6px 0 14px">Login</h2>
@@ -65,7 +67,9 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <input id="loanDate" type="date"><input id="due" type="date"><input id="loanNotes" placeholder="Short Notes">
 <div id="loanCalc" style="background:#e8f5ec;padding:12px;border-radius:10px;margin:8px 0"><b>Give borrower:</b> <span id="calcGive">0</span> UGX<br><b>Interest:</b> <span id="calcInt">0</span> UGX<br><b>Total to repay:</b> <span id="calcTotal">0</span> UGX<br><small>Borrower gets Principal - Fee, repays Principal + Interest</small></div>
 <button id="addLoanBtn" onclick="addLoan()">Add Loan</button>
-<button class="gray" onclick="removeDuplicates()">🧹 Remove Duplicates</button>
+<button class="blue" id="selectBtn" onclick="toggleSelect()">Select</button>
+<button class="red hidden" id="deleteSelectedBtn" onclick="deleteSelected()" disabled>Delete (0)</button>
+<button class="gray hidden" id="cancelSelectBtn" onclick="cancelSelect()">Cancel</button>
 <div id="loanList"></div></div>
 
 <div id="lender" class="card hidden"><h2>Lender</h2>
@@ -87,7 +91,7 @@ nav button.active{color:#0b7a43;font-weight:bold}
 3. Home = 4 cards + View Capital Details + Add New Loan + Capital Breakdown<br>
 4. Dashboard = Per Month: Loans Given, Collected, Interest Earned, Processing Fees<br>
 5. Capital: Lender WITH name, Admin WITHOUT name - Amount + Date only<br>
-6. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew. One tap = One loan, no duplicates. After Add Loan, form is fully clean and button becomes + Add New Loan.<br>
+6. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew. One tap = One loan, no duplicates. After Add Loan, form is fully clean and button becomes + Add New Loan. Loans delete by Select → tick → Delete. No Remove Duplicates button.<br>
 7. Fee MANUAL. Borrower gets Principal - Fee. Repays Principal + Interest.<br>
 8. Admins: 5, self-register, own PIN, show logged-in name<br>
 9. Lender: Name, Amount, Date, Interest, Phone, Duration, Due Date<br>
@@ -112,17 +116,22 @@ let user=localStorage.getItem("fid_user")||"";
 let auto=localStorage.getItem("fid_auto")!=="off";
 let savingLoan=false;
 let loanMode="add";
+let selectMode=false;
+let selectedIds=new Set();
 document.getElementById("autoSync").checked=auto;
+function loanKey(l){return (l.name||"").toLowerCase().trim()+"|"+(l.phone||"").trim()+"|"+(+l.principal||0)+"|"+(+l.fee||0)+"|"+(+l.total||0);}
 function dedupeLoans(list){
   let seen=new Set(),out=[];
-  list.forEach(l=>{let k=(l.id||"")+"|"+(l.name||"").toLowerCase()+"|"+l.principal+"|"+(l.date||"")+"|"+(l.total||"");
-    if(l.id&&seen.has("id:"+l.id))return;
-    if(seen.has(k))return;
-    seen.add(k); if(l.id)seen.add("id:"+l.id); out.push(l);});
+  list.forEach(l=>{let k=loanKey(l); if(seen.has(k))return; seen.add(k); out.push(l);});
   return out;
 }
-function removeDuplicates(){let before=db.loans.length;db.loans=dedupeLoans(db.loans);save();alert("Cleaned "+(before-db.loans.length)+" duplicate(s). Now "+db.loans.length+" loans.");}
-function save(){db.loans=dedupeLoans(db.loans);localStorage.setItem("fid_v10",JSON.stringify(db));render();if(auto)syncNow(false)}
+function toggleSelect(){selectMode=true;selectedIds.clear();document.getElementById("selectBtn").classList.add("hidden");document.getElementById("deleteSelectedBtn").classList.remove("hidden");document.getElementById("cancelSelectBtn").classList.remove("hidden");updateDeleteBtn();render();}
+function cancelSelect(){selectMode=false;selectedIds.clear();document.getElementById("selectBtn").classList.remove("hidden");document.getElementById("deleteSelectedBtn").classList.add("hidden");document.getElementById("cancelSelectBtn").classList.add("hidden");render();}
+function onCheck(id,el){if(el.checked)selectedIds.add(String(id));else selectedIds.delete(String(id));updateDeleteBtn();}
+function updateDeleteBtn(){let b=document.getElementById("deleteSelectedBtn");if(!b)return;b.textContent="Delete ("+selectedIds.size+")";b.disabled=selectedIds.size===0;}
+function deleteSelected(){if(!selectedIds.size)return;if(!confirm("Delete "+selectedIds.size+" selected loan(s)?"))return;db.loans=db.loans.filter(l=>!selectedIds.has(String(l.id)));cancelSelect();save();alert("Deleted.");}
+function deleteLoan(id){if(!confirm("Delete this loan?"))return;db.loans=db.loans.filter(l=>String(l.id)!==String(id));save();}
+function save(){localStorage.setItem("fid_v10",JSON.stringify(db));render();if(auto)syncNow(false)}
 function headers(){return{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"}}
 async function pushTable(t,rows){if(!rows.length)return;await fetch(SUPABASE_URL+"/rest/v1/"+t,{method:"POST",headers:headers(),body:JSON.stringify(rows)})}
 async function pullTable(t){let r=await fetch(SUPABASE_URL+"/rest/v1/"+t+"?select=*",{headers:headers()});if(!r.ok)throw new Error(t);return await r.json()}
@@ -182,16 +191,8 @@ function calcLoan(){let pr=+principal.value||0,feeV=+fee.value||0,r=+rate.value|
  document.getElementById("calcTotal").textContent=total.toLocaleString();
  return {interest,total,give,fee:feeV};
 }
-function clearLoanForm(){
- loanName.value="";loanPhone.value="";principal.value="";fee.value="";rate.value="";months.value="";loanDate.value="";due.value="";loanNotes.value="";calcLoan();
-}
-function onLoanTyping(){
- // When you start typing a new loan, button goes back to Add Loan
- if(loanMode==="new" && loanName.value.trim()){
-   loanMode="add";
-   let btn=document.getElementById("addLoanBtn"); if(btn)btn.textContent="Add Loan";
- }
-}
+function clearLoanForm(){loanName.value="";loanPhone.value="";principal.value="";fee.value="";rate.value="";months.value="";loanDate.value="";due.value="";loanNotes.value="";calcLoan();}
+function onLoanTyping(){if(loanMode==="new" && loanName.value.trim()){loanMode="add";let btn=document.getElementById("addLoanBtn"); if(btn)btn.textContent="Add Loan";}}
 function addCapital(){
  let amt=+capAmount.value||0;if(!amt)return alert("Enter Amount");
  let kind=capKind.value;let nm=kind==="Lender Capital"?capName.value.trim():"";
@@ -202,24 +203,17 @@ function addLender(){if(!lenName.value||!lenAmount.value)return alert("Name + Am
 }
 function addLoan(){
  let btn=document.getElementById("addLoanBtn");
- // If button is in + Add New Loan mode and form is empty, just focus the form - do not save empty
- if(loanMode==="new" && !loanName.value.trim()){
-   loanMode="add"; if(btn)btn.textContent="Add Loan";
-   loanName.focus(); return;
- }
+ if(loanMode==="new" && !loanName.value.trim()){loanMode="add"; if(btn)btn.textContent="Add Loan"; loanName.focus(); return;}
  if(savingLoan)return; savingLoan=true;
  if(btn){btn.disabled=true; btn.textContent="Saving...";}
  let pr=+principal.value||0;
  if(!pr||!loanName.value){savingLoan=false; if(btn){btn.disabled=false;btn.textContent="Add Loan";} return alert("Client Name + Principal required");}
- let exists=db.loans.find(l=>l.name.trim().toLowerCase()===loanName.value.trim().toLowerCase() && +l.principal===pr && (l.date||"")===(loanDate.value||""));
- if(exists){savingLoan=false; if(btn){btn.disabled=false;btn.textContent="Add Loan";} return alert("This loan already exists. Not saved again.");}
  let c=calcLoan();
- db.loans.push({id:Date.now()+Math.floor(Math.random()*1000),name:loanName.value,phone:loanPhone.value,principal:pr,fee:c.fee,rate:+rate.value||0,months:+months.value||0,interest:c.interest,total:c.total,give:c.give,paid:0,date:loanDate.value,due:due.value,notes:loanNotes.value,status:"Active",by_name:user});
- let gave=c.give;
- clearLoanForm();
- save();
+ let newLoan={id:Date.now()+Math.floor(Math.random()*1000),name:loanName.value,phone:loanPhone.value,principal:pr,fee:c.fee,rate:+rate.value||0,months:+months.value||0,interest:c.interest,total:c.total,give:c.give,paid:0,date:loanDate.value,due:due.value,notes:loanNotes.value,status:"Active",by_name:user};
+ if(db.loans.find(l=>loanKey(l)===loanKey(newLoan))){savingLoan=false; if(btn){btn.disabled=false;btn.textContent="Add Loan";} return alert("This loan already exists. Not saved again.");}
+ db.loans.push(newLoan);
+ let gave=c.give; clearLoanForm(); save();
  alert("Loan Saved - Give borrower "+gave.toLocaleString()+" UGX");
- // NEW RULE: form is clean, button becomes + Add New Loan
  loanMode="new";
  setTimeout(()=>{savingLoan=false; if(btn){btn.disabled=false;btn.textContent="+ Add New Loan";}},300);
 }
@@ -237,7 +231,7 @@ function render(){
  document.getElementById("hCollected").textContent=collected.toLocaleString()+" UGX";
  document.getElementById("homeBreakList").innerHTML=db.capital.length?db.capital.slice(-3).reverse().map(c=>`<div class="row"><b>${c.kind||""} ${c.type}</b> ${c.name?c.name+" - ":""}${c.amount.toLocaleString()} UGX<br><small>${c.date||""} ${c.note||""}</small></div>`).join(""):"No capital yet";
  capList.innerHTML=db.capital.slice().reverse().map(c=>`<div class="row"><b>${c.kind||""} - ${c.type}</b> ${c.name?c.name+" - ":""}${(+c.amount).toLocaleString()} UGX<br><small>${c.date||""} ${c.note||""} by ${c.by_name||""}</small></div>`).join("")||"No capital yet";
- loanList.innerHTML=db.loans.slice().reverse().map(l=>`<div class="row"><b>${l.name}</b> ${l.phone||""}<br>Principal: ${(+l.principal).toLocaleString()} Fee: ${(+l.fee||0).toLocaleString()} Gave: ${(+l.give||0).toLocaleString()}<br>Total: ${(+l.total).toLocaleString()} Paid: ${(+l.paid).toLocaleString()} Balance: ${(+l.total-(+l.paid)).toLocaleString()}<br><small>Due: ${l.due||""} Status: ${l.status} • ${l.notes||""}</small><br><button onclick="payLoan(${l.id})">Add Payment</button>${l.status==="Paid"?`<button class="blue" onclick="renewLoan(${l.id})">Renew → New Loan Same Person</button>`:""}</div>`).join("")||"No loans yet";
+ loanList.innerHTML=db.loans.slice().reverse().map(l=>`<div class="row selRow">${selectMode?`<input type="checkbox" class="selBox" ${selectedIds.has(String(l.id))?"checked":""} onchange="onCheck(${l.id},this)">`:""}<div style="flex:1"><b>${l.name}</b> ${l.phone||""}<br>Principal: ${(+l.principal).toLocaleString()} Fee: ${(+l.fee||0).toLocaleString()} Gave: ${(+l.give||0).toLocaleString()}<br>Total: ${(+l.total).toLocaleString()} Paid: ${(+l.paid).toLocaleString()} Balance: ${(+l.total-(+l.paid)).toLocaleString()}<br><small>Due: ${l.due||""} Status: ${l.status} • ${l.notes||""}</small><br><button onclick="payLoan(${l.id})">Add Payment</button>${l.status==="Paid"?`<button class="blue" onclick="renewLoan(${l.id})">Renew → New Loan Same Person</button>`:""}</div></div>`).join("")||"No loans yet";
  lenderList.innerHTML=db.lenders.slice().reverse().map(l=>`<div class="row"><b>${l.name}</b> - ${(+l.amount).toLocaleString()} UGX<br><small>${l.date||""} Interest ${l.interest}% Phone ${l.phone||""} Duration ${l.duration||""} Due ${l.due||""}</small></div>`).join("")||"No lenders yet";
  let monthsMap={};
  db.loans.forEach(l=>{let k=(l.date||"").slice(0,7)||"No date";if(!monthsMap[k])monthsMap[k]={lent:0,collected:0,int:0,fee:0};monthsMap[k].lent+=+l.principal;monthsMap[k].collected+=+l.paid;monthsMap[k].int+=+l.interest;monthsMap[k].fee+=+l.fee||0});
