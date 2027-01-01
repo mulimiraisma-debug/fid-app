@@ -3,13 +3,13 @@
 <title>FID INVESTMENT LTD</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2f0;color:#111;padding-bottom:70px}
-header{background:#0b7a43;color:#fff;padding:16px 12px 14px;text-align:center}
-header b{font-size:21px}header div{font-size:14px;opacity:.9}
-.card{background:#fff;margin:12px;padding:16px;border-radius:16px;box-shadow:0 1px 5px #0001}
+header{background:#0b7a43;color:#fff;padding:16px 12px 14px;text-align:left}
+header b{font-size:24px}header div{font-size:14px;opacity:.9}
+.card{background:#fff;margin:12px;padding:18px;border-radius:16px;box-shadow:0 1px 5px #0001}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{background:#e8f5ec;padding:16px 8px;border-radius:14px;text-align:center}
 .tile small{font-size:15px}.tile b{font-size:22px;display:block}
-input,select,button,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
+input,select,button{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #ccc;font-size:17px}
 button{background:#0b7a43;color:#fff;border:0;font-weight:bold;cursor:pointer}
 button.blue{background:#1769aa}button.gray{background:#555}button.red{background:#c0392b}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:10}
@@ -20,10 +20,10 @@ nav button.active{color:#0b7a43;font-weight:bold}
 .switch input{width:auto;transform:scale(1.5)}small{color:#555}
 .locked{background:#fff8e1;border:2px solid #f0b429;padding:14px;border-radius:12px;font-size:14px;line-height:1.6}
 </style></head><body>
-<header><b>FID INVESTMENT LTD</b><div>V10 • LOCKED RULES • UGX<br>Logged in: <span id="headUser">-</span></div></header>
+<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V10.2 • UGX • Logged in: <span id="headUser">-</span></div></header>
 
 <div id="auth" class="card">
-<h2 id="authTitle">Login</h2>
+<h2 id="authTitle" style="font-size:26px;margin:6px 0 14px">Login</h2>
 <input id="name" placeholder="Name / Email">
 <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
 <input id="confirmPin" type="password" inputmode="numeric" placeholder="Confirm PIN" class="hidden">
@@ -81,15 +81,15 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <button class="gray" onclick="backup()">Download All Backup</button>
 <div class="locked" style="margin-top:12px"><b>🔒 LOCKED RULES - DO NOT CHANGE UNLESS OWNER SAYS</b><br>
 1. FID INVESTMENT LTD, Green + White, UGX<br>
-2. Home = 4 cards + View Capital Details + Add New Loan + Capital Breakdown<br>
-3. Dashboard = Per Month: Loans Given, Collected, Interest Earned, Processing Fees<br>
-4. Capital: Lender WITH name, Admin WITHOUT name - Amount + Date only<br>
-5. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew<br>
-6. Fee MANUAL. Borrower gets Principal - Fee. Repays Principal + Interest.<br>
-7. Admins: 5, self-register, own PIN, show logged-in name<br>
-8. Lender: Name, Amount, Date, Interest, Phone, Duration, Due Date<br>
-9. Settings: Share Live Link + All Backup + Auto Sync + Sync Now<br>
-10. Login: Name/Email + PIN, Register adds Confirm PIN<br>
+2. REGISTER = 3 boxes: Name / Email + PIN + Confirm PIN. LOGIN = 2 boxes: Name / Email + PIN. NO Contact box. PINs must match or show red error.<br>
+3. Home = 4 cards + View Capital Details + Add New Loan + Capital Breakdown<br>
+4. Dashboard = Per Month: Loans Given, Collected, Interest Earned, Processing Fees<br>
+5. Capital: Lender WITH name, Admin WITHOUT name - Amount + Date only<br>
+6. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew<br>
+7. Fee MANUAL. Borrower gets Principal - Fee. Repays Principal + Interest.<br>
+8. Admins: 5, self-register, own PIN, show logged-in name<br>
+9. Lender: Name, Amount, Date, Interest, Phone, Duration, Due Date<br>
+10. Settings: Share Live Link + All Backup + Auto Sync + Sync Now<br>
 <b>Nothing changes unless owner says to change it.</b></div>
 <button class="red" onclick="logout()" style="margin-top:12px">Logout</button></div>
 
@@ -136,10 +136,11 @@ function toggleRegister(){registering=!registering;
 }
 async function doRegister(){
  let n=document.getElementById("name").value.trim(),p=document.getElementById("pin").value.trim(),cp=document.getElementById("confirmPin").value.trim();
- if(!n||!p||!cp){document.getElementById("authMsg").textContent="Fill all 3 boxes";return}
- if(p!==cp){document.getElementById("authMsg").textContent="PINs do not match";return}
+ if(!n||!p||!cp){document.getElementById("authMsg").textContent="Fill all 3 boxes: Name / Email, PIN, Confirm PIN";return}
+ if(p!==cp){document.getElementById("authMsg").textContent="PINs do not match. Type same PIN in box 2 and box 3.";return}
+ if(p.length<3){document.getElementById("authMsg").textContent="PIN must be at least 3 digits";return}
  if(auto)await syncNow(false);
- if(db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase())){document.getElementById("authMsg").textContent="Already registered. Tap Back to Login.";return}
+ if(db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase())){document.getElementById("authMsg").textContent="This Name / Email is already registered. Tap Back to Login and Login.";return}
  if(db.admins.length>=5){document.getElementById("authMsg").textContent="Max 5 Admins reached";return}
  db.admins.push({name:n,contact:"",pin:p});user=n;localStorage.setItem("fid_user",user);save();enter();
 }
@@ -147,10 +148,10 @@ async function login(){
  if(auto)await syncNow(false);
  let n=document.getElementById("name").value.trim(),p=document.getElementById("pin").value.trim();
  let a=db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase()&&String(a.pin)===p);
- if(!a){document.getElementById("authMsg").textContent="Wrong Name / Email or PIN";return}
+ if(!a){document.getElementById("authMsg").textContent="Wrong Name / Email or PIN. If new, tap Register New Admin.";return}
  user=a.name;localStorage.setItem("fid_user",user);enter();
 }
-function forgot(){alert("Enter your Name / Email, then ask admin to reset your PIN.")}
+function forgot(){let n=document.getElementById("name").value.trim();let a=db.admins.find(x=>x.name.toLowerCase()===n.toLowerCase());alert(a?"Your account exists. Ask admin to reset your PIN.":"Enter your Name / Email first, then tap Forgot PIN?")}
 function enter(){document.getElementById("auth").classList.add("hidden");document.getElementById("app").classList.remove("hidden");
  document.getElementById("who").textContent=user;document.getElementById("welcomeName").textContent=user;document.getElementById("headUser").textContent=user;
  document.getElementById("lastSync").textContent=localStorage.getItem("fid_last")||"Never";render();if(auto)syncNow(false)}
