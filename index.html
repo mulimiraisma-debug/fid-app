@@ -21,8 +21,13 @@ nav button.active{color:#0b7a43;font-weight:bold}
 .locked{background:#fff8e1;border:2px solid #f0b429;padding:14px;border-radius:12px;font-size:14px;line-height:1.6}
 .selBox{width:22px;height:22px;transform:scale(1.4);margin:0 8px 0 0;accent-color:#c0392b}
 .selRow{display:flex;align-items:flex-start;gap:6px}
+.suggest{background:#fff;border:1px solid #ccc;border-radius:12px;margin:-4px 0 8px;overflow:hidden}
+.suggest div{padding:13px 12px;border-bottom:1px solid #eee;cursor:pointer;font-size:16px}
+.suggest div:last-child{border-bottom:0}
+.suggest div:active{background:#e8f5ec}
+.suggest small{color:#0b7a43}
 </style></head><body>
-<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V10.6 • UGX • Logged in: <span id="headUser">-</span></div></header>
+<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V10.8 • UGX • Logged in: <span id="headUser">-</span></div></header>
 
 <div id="auth" class="card">
 <h2 id="authTitle" style="font-size:26px;margin:6px 0 14px">Login</h2>
@@ -59,7 +64,10 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <button onclick="addCapital()">Add Capital</button><div id="capList"></div></div>
 
 <div id="loans" class="card hidden"><h2>Loans</h2>
-<input id="loanName" placeholder="Client Name" oninput="onLoanTyping()"><input id="loanPhone" placeholder="Phone">
+<input id="loanName" placeholder="Client Name - type to see suggestions" autocomplete="off" oninput="onLoanTyping();suggestName()">
+<div id="nameSuggest" class="suggest hidden"></div>
+<input id="loanPhone" placeholder="Phone - type to see suggestions" autocomplete="off" oninput="suggestPhone()">
+<div id="phoneSuggest" class="suggest hidden"></div>
 <input id="principal" type="number" placeholder="Principal Requested UGX" oninput="calcLoan();onLoanTyping()">
 <input id="fee" type="number" placeholder="Processing Fee - MANUAL UGX" oninput="calcLoan()">
 <input id="rate" type="number" placeholder="Interest per Month % " oninput="calcLoan()">
@@ -91,7 +99,7 @@ nav button.active{color:#0b7a43;font-weight:bold}
 3. Home = 4 cards + View Capital Details + Add New Loan + Capital Breakdown<br>
 4. Dashboard = Per Month: Loans Given, Collected, Interest Earned, Processing Fees<br>
 5. Capital: Lender WITH name, Admin WITHOUT name - Amount + Date only<br>
-6. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew. One tap = One loan, no duplicates. After Add Loan, form is fully clean and button becomes + Add New Loan. Loans delete by Select → tick → Delete. No Remove Duplicates button.<br>
+6. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew. DUPLICATION ALLOWED. After Add Loan, form is fully clean and button becomes + Add New Loan. Loans delete by Select → tick → Delete. App remembers Name + Phone and suggests while typing. Tap suggestion to auto-fill Name + Phone.<br>
 7. Fee MANUAL. Borrower gets Principal - Fee. Repays Principal + Interest.<br>
 8. Admins: 5, self-register, own PIN, show logged-in name<br>
 9. Lender: Name, Amount, Date, Interest, Phone, Duration, Due Date<br>
@@ -119,12 +127,40 @@ let loanMode="add";
 let selectMode=false;
 let selectedIds=new Set();
 document.getElementById("autoSync").checked=auto;
-function loanKey(l){return (l.name||"").toLowerCase().trim()+"|"+(l.phone||"").trim()+"|"+(+l.principal||0)+"|"+(+l.fee||0)+"|"+(+l.total||0);}
-function dedupeLoans(list){
-  let seen=new Set(),out=[];
-  list.forEach(l=>{let k=loanKey(l); if(seen.has(k))return; seen.add(k); out.push(l);});
-  return out;
+// --- MEMORY / SUGGESTIONS ---
+function uniqueClients(){
+  let map={};
+  db.loans.forEach(l=>{let k=(l.name||"").trim().toLowerCase(); if(k&&!map[k]) map[k]={name:l.name,phone:l.phone||""};});
+  // also include lenders as known people
+  db.lenders.forEach(l=>{let k=(l.name||"").trim().toLowerCase(); if(k&&!map[k]) map[k]={name:l.name,phone:l.phone||""};});
+  return Object.values(map);
 }
+function esc(s){return String(s||"").replace(/"/g,"&quot;");}
+function suggestName(){
+  let q=loanName.value.trim().toLowerCase(); let box=document.getElementById("nameSuggest");
+  if(q.length<1){box.classList.add("hidden");return;}
+  let matches=uniqueClients().filter(c=>c.name.toLowerCase().includes(q)).slice(0,5);
+  // hide if exact match already
+  if(matches.length===1 && matches[0].name.toLowerCase()===q){box.classList.add("hidden");return;}
+  if(!matches.length){box.classList.add("hidden");return;}
+  box.innerHTML=matches.map(c=>`<div onclick="pickClient('${esc(c.name)}','${esc(c.phone)}')"><b>${esc(c.name)}</b><br><small>${esc(c.phone||"No phone saved")} • Tap to fill</small></div>`).join("");
+  box.classList.remove("hidden");
+}
+function suggestPhone(){
+  let q=loanPhone.value.trim(); let box=document.getElementById("phoneSuggest");
+  if(q.length<2){box.classList.add("hidden");return;}
+  let matches=uniqueClients().filter(c=>(c.phone||"").includes(q)).slice(0,5);
+  if(!matches.length){box.classList.add("hidden");return;}
+  box.innerHTML=matches.map(c=>`<div onclick="pickClient('${esc(c.name)}','${esc(c.phone)}')"><b>${esc(c.phone)}</b><br><small>${esc(c.name)} • Tap to fill</small></div>`).join("");
+  box.classList.remove("hidden");
+}
+function pickClient(name,phone){
+  loanName.value=name; loanPhone.value=phone||"";
+  document.getElementById("nameSuggest").classList.add("hidden");
+  document.getElementById("phoneSuggest").classList.add("hidden");
+  onLoanTyping(); loanPhone.focus();
+}
+document.addEventListener("click",function(e){if(!e.target.closest("#loanName")&&!e.target.closest("#nameSuggest"))document.getElementById("nameSuggest").classList.add("hidden");if(!e.target.closest("#loanPhone")&&!e.target.closest("#phoneSuggest"))document.getElementById("phoneSuggest").classList.add("hidden");});
 function toggleSelect(){selectMode=true;selectedIds.clear();document.getElementById("selectBtn").classList.add("hidden");document.getElementById("deleteSelectedBtn").classList.remove("hidden");document.getElementById("cancelSelectBtn").classList.remove("hidden");updateDeleteBtn();render();}
 function cancelSelect(){selectMode=false;selectedIds.clear();document.getElementById("selectBtn").classList.remove("hidden");document.getElementById("deleteSelectedBtn").classList.add("hidden");document.getElementById("cancelSelectBtn").classList.add("hidden");render();}
 function onCheck(id,el){if(el.checked)selectedIds.add(String(id));else selectedIds.delete(String(id));updateDeleteBtn();}
@@ -139,7 +175,7 @@ async function syncNow(manual){
  const st=document.getElementById("syncStatus");if(st)st.textContent="⏳ Syncing...";
  try{await pushTable("admins",db.admins.map(a=>({name:a.name,contact:a.contact||"",pin:a.pin})));await pushTable("capital",db.capital);await pushTable("loans",db.loans);
  let [a,c,l]=await Promise.all([pullTable("admins"),pullTable("capital"),pullTable("loans")]);
- if(a.length)db.admins=a;db.capital=c;db.loans=dedupeLoans(l);localStorage.setItem("fid_v10",JSON.stringify(db));
+ if(a.length)db.admins=a;db.capital=c;db.loans=l;localStorage.setItem("fid_v10",JSON.stringify(db));
  let t=new Date().toLocaleTimeString();localStorage.setItem("fid_last",t);
  if(document.getElementById("lastSync"))document.getElementById("lastSync").textContent=t;
  if(st)st.textContent="✅ Synced";render();if(manual)alert("Sync Done ✅");
@@ -209,9 +245,7 @@ function addLoan(){
  let pr=+principal.value||0;
  if(!pr||!loanName.value){savingLoan=false; if(btn){btn.disabled=false;btn.textContent="Add Loan";} return alert("Client Name + Principal required");}
  let c=calcLoan();
- let newLoan={id:Date.now()+Math.floor(Math.random()*1000),name:loanName.value,phone:loanPhone.value,principal:pr,fee:c.fee,rate:+rate.value||0,months:+months.value||0,interest:c.interest,total:c.total,give:c.give,paid:0,date:loanDate.value,due:due.value,notes:loanNotes.value,status:"Active",by_name:user};
- if(db.loans.find(l=>loanKey(l)===loanKey(newLoan))){savingLoan=false; if(btn){btn.disabled=false;btn.textContent="Add Loan";} return alert("This loan already exists. Not saved again.");}
- db.loans.push(newLoan);
+ db.loans.push({id:Date.now()+Math.floor(Math.random()*1000),name:loanName.value,phone:loanPhone.value,principal:pr,fee:c.fee,rate:+rate.value||0,months:+months.value||0,interest:c.interest,total:c.total,give:c.give,paid:0,date:loanDate.value,due:due.value,notes:loanNotes.value,status:"Active",by_name:user});
  let gave=c.give; clearLoanForm(); save();
  alert("Loan Saved - Give borrower "+gave.toLocaleString()+" UGX");
  loanMode="new";
