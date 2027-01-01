@@ -2,22 +2,28 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FID INVESTMENT LTD</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#111}
-header{background:#0b6e4f;color:#fff;padding:16px;font-size:20px;font-weight:bold;text-align:center;letter-spacing:1px}
-.card{background:#fff;margin:12px;padding:16px;border-radius:12px;box-shadow:0 1px 4px #0002}
-input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
-button{background:#0b6e4f;color:#fff;border:0;font-weight:bold;cursor:pointer}
-button.gray{background:#555}button.red{background:#c0392b}button.blue{background:#1769aa}
-nav{display:flex;gap:6px;padding:8px;background:#fff;position:sticky;top:0}
-nav button{flex:1;padding:10px 4px;font-size:14px}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef2f0;color:#111;padding-bottom:70px}
+header{background:#0b7a43;color:#fff;padding:16px 12px 14px;text-align:center}
+header b{font-size:21px}header div{font-size:14px;opacity:.9}
+.card{background:#fff;margin:12px;padding:16px;border-radius:16px;box-shadow:0 1px 5px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#e8f5ec;padding:16px 8px;border-radius:14px;text-align:center}
+.tile small{font-size:15px}.tile b{font-size:22px;display:block}
+input,select,button,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
+button{background:#0b7a43;color:#fff;border:0;font-weight:bold;cursor:pointer}
+button.blue{background:#1769aa}button.gray{background:#555}button.red{background:#c0392b}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:10}
+nav button{background:none;color:#333;font-weight:normal;padding:14px 2px;font-size:14px}
+nav button.active{color:#0b7a43;font-weight:bold}
 .hidden{display:none}.row{border-bottom:1px solid #eee;padding:10px 0}
 .switch{display:flex;justify-content:space-between;align-items:center;font-weight:bold}
-.switch input{width:auto;transform:scale(1.5)}
-small{color:#555}
+.switch input{width:auto;transform:scale(1.5)}small{color:#555}
+.locked{background:#fff8e1;border:2px solid #f0b429;padding:14px;border-radius:12px;font-size:14px;line-height:1.6}
 </style></head><body>
-<header>FID INVESTMENT LTD</header>
+<header><b>FID INVESTMENT LTD</b><div>V10 • LOCKED RULES • UGX<br>Logged in: <span id="headUser">-</span></div></header>
+
 <div id="auth" class="card">
-<h3 id="authTitle">Login</h3>
+<h2 id="authTitle">Login</h2>
 <input id="name" placeholder="Name / Email">
 <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
 <input id="confirmPin" type="password" inputmode="numeric" placeholder="Confirm PIN" class="hidden">
@@ -27,99 +33,172 @@ small{color:#555}
 <button class="gray" onclick="forgot()">Forgot PIN?</button>
 <p><small id="authMsg" style="color:#c0392b"></small></p>
 </div>
+
 <div id="app" class="hidden">
-<nav>
-<button onclick="show('home')">Home</button>
-<button onclick="show('capital')">Capital</button>
-<button onclick="show('loans')">Loans</button>
-<button onclick="show('settings')">Settings</button>
-</nav>
-<div id="home" class="card"><h3>Home</h3><div id="summary"></div></div>
-<div id="capital" class="card hidden"><h3>Capital</h3>
+<div id="home" class="card"><h1 style="margin:0">Home</h1><p style="font-size:18px">Welcome, <b id="welcomeName"></b></p>
+<div class="grid">
+<div class="tile" onclick="show('capital')"><small>Total Capital</small><b id="hCapital">0 UGX</b><small>Tap for details ↓</small></div>
+<div class="tile"><small>Active Loans</small><b id="hActive">0</b></div>
+<div class="tile"><small>Total Lent</small><b id="hLent">0 UGX</b></div>
+<div class="tile"><small>Collected</small><b id="hCollected">0 UGX</b></div>
+</div>
+<button class="blue" onclick="show('capital')" style="margin-top:12px">View Capital Details</button>
+<button onclick="show('loans')" style="margin-top:6px">+ Add New Loan</button>
+</div>
+<div id="homeBreak" class="card"><h2 style="margin:0">Capital Breakdown</h2><div id="homeBreakList" style="margin-top:10px"></div></div>
+
+<div id="dashboard" class="card hidden"><h2>Dashboard</h2><p>Per Month Statistics</p><div id="dashList"></div></div>
+
+<div id="capital" class="card hidden"><h2>Capital</h2>
+<select id="capKind"><option>Lender Capital</option><option>Admin Capital</option></select>
 <select id="capType"><option>Capital In</option><option>Capital Out</option></select>
-<input id="capName" placeholder="Name"><input id="capAmount" type="number" placeholder="Amount">
-<input id="capDate" type="date"><input id="capNote" placeholder="Note">
+<input id="capName" placeholder="Name (Lender only - leave blank for Admin)">
+<input id="capAmount" type="number" placeholder="Amount UGX"><input id="capDate" type="date"><input id="capNote" placeholder="Note">
 <button onclick="addCapital()">Add Capital</button><div id="capList"></div></div>
-<div id="loans" class="card hidden"><h3>Loans</h3>
+
+<div id="loans" class="card hidden"><h2>Loans</h2>
 <input id="loanName" placeholder="Client Name"><input id="loanPhone" placeholder="Phone">
-<input id="principal" type="number" placeholder="Principal"><input id="fee" type="number" placeholder="Fee">
-<input id="rate" type="number" placeholder="Rate %"><input id="months" type="number" placeholder="Months">
-<input id="loanDate" type="date"><input id="due" type="date"><input id="loanNotes" placeholder="Notes">
+<input id="principal" type="number" placeholder="Principal Requested UGX" oninput="calcLoan()">
+<input id="fee" type="number" placeholder="Processing Fee - MANUAL UGX" oninput="calcLoan()">
+<input id="rate" type="number" placeholder="Interest per Month % " oninput="calcLoan()">
+<input id="months" type="number" placeholder="Months" oninput="calcLoan()">
+<input id="loanDate" type="date"><input id="due" type="date"><input id="loanNotes" placeholder="Short Notes">
+<div id="loanCalc" style="background:#e8f5ec;padding:12px;border-radius:10px;margin:8px 0"><b>Give borrower:</b> <span id="calcGive">0</span> UGX<br><b>Interest:</b> <span id="calcInt">0</span> UGX<br><b>Total to repay:</b> <span id="calcTotal">0</span> UGX<br><small>Borrower gets Principal - Fee, repays Principal + Interest</small></div>
 <button onclick="addLoan()">Add Loan</button><div id="loanList"></div></div>
-<div id="settings" class="card hidden"><h3>Settings</h3>
-<p>Logged in as: <b id="who"></b></p><hr><h4>Sync</h4>
+
+<div id="lender" class="card hidden"><h2>Lender</h2>
+<input id="lenName" placeholder="Lender Name"><input id="lenAmount" type="number" placeholder="Amount UGX">
+<input id="lenDate" type="date"><input id="lenInterest" type="number" placeholder="Interest %">
+<input id="lenPhone" placeholder="Phone"><input id="lenDuration" placeholder="Duration e.g. 3 months"><input id="lenDue" type="date">
+<button onclick="addLender()">Add Lender</button><div id="lenderList"></div></div>
+
+<div id="settings" class="card hidden"><h2>Settings</h2><p>Logged in as: <b id="who"></b></p><hr>
 <div class="switch"><span>Auto Sync</span><input type="checkbox" id="autoSync" onchange="setAuto()"></div>
 <button class="blue" onclick="syncNow(true)">🔄 Sync Now</button>
 <p><small>Last Sync: <span id="lastSync">Never</span><br>Status: <span id="syncStatus">Ready</span></small></p><hr>
+<button onclick="show('lender')">Manage Lenders</button>
 <button onclick="shareLink()">Share Live Link</button>
 <button class="gray" onclick="backup()">Download All Backup</button>
-<button class="red" onclick="logout()">Logout</button>
-</div></div>
+<div class="locked" style="margin-top:12px"><b>🔒 LOCKED RULES - DO NOT CHANGE UNLESS OWNER SAYS</b><br>
+1. FID INVESTMENT LTD, Green + White, UGX<br>
+2. Home = 4 cards + View Capital Details + Add New Loan + Capital Breakdown<br>
+3. Dashboard = Per Month: Loans Given, Collected, Interest Earned, Processing Fees<br>
+4. Capital: Lender WITH name, Admin WITHOUT name - Amount + Date only<br>
+5. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew<br>
+6. Fee MANUAL. Borrower gets Principal - Fee. Repays Principal + Interest.<br>
+7. Admins: 5, self-register, own PIN, show logged-in name<br>
+8. Lender: Name, Amount, Date, Interest, Phone, Duration, Due Date<br>
+9. Settings: Share Live Link + All Backup + Auto Sync + Sync Now<br>
+10. Login: Name/Email + PIN, Register adds Confirm PIN<br>
+<b>Nothing changes unless owner says to change it.</b></div>
+<button class="red" onclick="logout()" style="margin-top:12px">Logout</button></div>
+
+<nav id="bottomNav">
+<button id="n-home" class="active" onclick="show('home')">Home</button>
+<button id="n-dashboard" onclick="show('dashboard')">Dashboard</button>
+<button id="n-capital" onclick="show('capital')">Capital</button>
+<button id="n-loans" onclick="show('loans')">Loans</button>
+<button id="n-settings" onclick="show('settings')">Settings</button>
+</nav>
+</div>
 <script>
 const SUPABASE_URL="https://pcygnhmmmgvfxixnbf.supabase.co";
 const SUPABASE_KEY="sb_publishable_48M7Bgggt_bfYnO4lJKubw_OA7YsS_P";
-let db=JSON.parse(localStorage.getItem("fid_v9")||'{"admins":[],"capital":[],"loans":[]}');
+let db=JSON.parse(localStorage.getItem("fid_v10")||localStorage.getItem("fid_v9")||'{"admins":[],"capital":[],"loans":[],"lenders":[]}');
+if(!db.lenders)db.lenders=[];
 let user=localStorage.getItem("fid_user")||"";
 let auto=localStorage.getItem("fid_auto")!=="off";
 document.getElementById("autoSync").checked=auto;
-function save(){localStorage.setItem("fid_v9",JSON.stringify(db));render();if(auto)syncNow(false)}
+function save(){localStorage.setItem("fid_v10",JSON.stringify(db));render();if(auto)syncNow(false)}
 function headers(){return{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"}}
-async function pushTable(table,rows){if(!rows.length)return;await fetch(SUPABASE_URL+"/rest/v1/"+table,{method:"POST",headers:headers(),body:JSON.stringify(rows)})}
-async function pullTable(table){let r=await fetch(SUPABASE_URL+"/rest/v1/"+table+"?select=*",{headers:headers()});if(!r.ok)throw new Error(table);return await r.json()}
+async function pushTable(t,rows){if(!rows.length)return;await fetch(SUPABASE_URL+"/rest/v1/"+t,{method:"POST",headers:headers(),body:JSON.stringify(rows)})}
+async function pullTable(t){let r=await fetch(SUPABASE_URL+"/rest/v1/"+t+"?select=*",{headers:headers()});if(!r.ok)throw new Error(t);return await r.json()}
 async function syncNow(manual){
  const st=document.getElementById("syncStatus");if(st)st.textContent="⏳ Syncing...";
- try{
-  await pushTable("admins",db.admins.map(a=>({name:a.name,contact:a.contact||"",pin:a.pin})));
-  await pushTable("capital",db.capital);await pushTable("loans",db.loans);
-  let [a,c,l]=await Promise.all([pullTable("admins"),pullTable("capital"),pullTable("loans")]);
-  if(a.length)db.admins=a;db.capital=c;db.loans=l;localStorage.setItem("fid_v9",JSON.stringify(db));
-  let t=new Date().toLocaleTimeString();localStorage.setItem("fid_last",t);
-  if(document.getElementById("lastSync"))document.getElementById("lastSync").textContent=t;
-  if(st)st.textContent="✅ Synced";render();if(manual)alert("Sync Done ✅");
- }catch(e){if(st)st.textContent="❌ Offline / Sync failed";if(manual)alert("Sync failed. Check internet and try again.")}
+ try{await pushTable("admins",db.admins.map(a=>({name:a.name,contact:a.contact||"",pin:a.pin})));await pushTable("capital",db.capital);await pushTable("loans",db.loans);
+ let [a,c,l]=await Promise.all([pullTable("admins"),pullTable("capital"),pullTable("loans")]);
+ if(a.length)db.admins=a;db.capital=c;db.loans=l;localStorage.setItem("fid_v10",JSON.stringify(db));
+ let t=new Date().toLocaleTimeString();localStorage.setItem("fid_last",t);
+ if(document.getElementById("lastSync"))document.getElementById("lastSync").textContent=t;
+ if(st)st.textContent="✅ Synced";render();if(manual)alert("Sync Done ✅");
+ }catch(e){if(st)st.textContent="❌ Offline / Sync failed";if(manual)alert("Sync failed. Check internet.")}
 }
-function setAuto(){auto=document.getElementById("autoSync").checked;localStorage.setItem("fid_auto",auto?"on":"off");alert("Auto Sync "+(auto?"ON":"OFF"));if(auto)syncNow(false)}
+function setAuto(){auto=document.getElementById("autoSync").checked;localStorage.setItem("fid_auto",auto?"on":"off");if(auto)syncNow(false)}
 let registering=false;
-function toggleRegister(){
- registering=!registering;
+function toggleRegister(){registering=!registering;
  document.getElementById("confirmPin").classList.toggle("hidden",!registering);
  document.getElementById("loginBtn").classList.toggle("hidden",registering);
  document.getElementById("doRegBtn").classList.toggle("hidden",!registering);
  document.getElementById("authTitle").textContent=registering?"Register":"Login";
  document.getElementById("toggleBtn").textContent=registering?"Back to Login":"Register New Admin";
- document.getElementById("authMsg").textContent="";
- document.getElementById("confirmPin").value="";
+ document.getElementById("authMsg").textContent="";document.getElementById("confirmPin").value="";
  if(registering&&auto)syncNow(false);
 }
 async function doRegister(){
  let n=document.getElementById("name").value.trim(),p=document.getElementById("pin").value.trim(),cp=document.getElementById("confirmPin").value.trim();
- if(!n||!p||!cp){document.getElementById("authMsg").textContent="Fill all 3 boxes: Name / Email, PIN, Confirm PIN";return}
- if(p!==cp){document.getElementById("authMsg").textContent="PINs do not match. Type same PIN in box 2 and box 3.";return}
- if(p.length<3){document.getElementById("authMsg").textContent="PIN must be at least 3 digits";return}
+ if(!n||!p||!cp){document.getElementById("authMsg").textContent="Fill all 3 boxes";return}
+ if(p!==cp){document.getElementById("authMsg").textContent="PINs do not match";return}
  if(auto)await syncNow(false);
- if(db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase())){document.getElementById("authMsg").textContent="This Name / Email is already registered. Tap Back to Login and Login.";return}
+ if(db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase())){document.getElementById("authMsg").textContent="Already registered. Tap Back to Login.";return}
+ if(db.admins.length>=5){document.getElementById("authMsg").textContent="Max 5 Admins reached";return}
  db.admins.push({name:n,contact:"",pin:p});user=n;localStorage.setItem("fid_user",user);save();enter();
 }
 async function login(){
  if(auto)await syncNow(false);
  let n=document.getElementById("name").value.trim(),p=document.getElementById("pin").value.trim();
  let a=db.admins.find(a=>a.name.toLowerCase()===n.toLowerCase()&&String(a.pin)===p);
- if(!a){document.getElementById("authMsg").textContent="Wrong Name / Email or PIN. If new, tap Register New Admin.";return}
+ if(!a){document.getElementById("authMsg").textContent="Wrong Name / Email or PIN";return}
  user=a.name;localStorage.setItem("fid_user",user);enter();
 }
-function forgot(){let n=document.getElementById("name").value.trim();let a=db.admins.find(x=>x.name.toLowerCase()===n.toLowerCase());alert(a?"Your account exists. Ask admin to reset your PIN.":"Enter your Name / Email first, then tap Forgot PIN?")}
-function enter(){document.getElementById("auth").classList.add("hidden");document.getElementById("app").classList.remove("hidden");document.getElementById("who").textContent=user;document.getElementById("lastSync").textContent=localStorage.getItem("fid_last")||"Never";render();if(auto)syncNow(false)}
+function forgot(){alert("Enter your Name / Email, then ask admin to reset your PIN.")}
+function enter(){document.getElementById("auth").classList.add("hidden");document.getElementById("app").classList.remove("hidden");
+ document.getElementById("who").textContent=user;document.getElementById("welcomeName").textContent=user;document.getElementById("headUser").textContent=user;
+ document.getElementById("lastSync").textContent=localStorage.getItem("fid_last")||"Never";render();if(auto)syncNow(false)}
 function logout(){localStorage.removeItem("fid_user");location.reload()}
-function show(id){["home","capital","loans","settings"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
-function addCapital(){db.capital.push({id:Date.now(),type:capType.value,name:capName.value,amount:+capAmount.value||0,date:capDate.value,note:capNote.value,by_name:user});save();alert("Saved")}
-function addLoan(){let pr=+principal.value||0,r=+rate.value||0,m=+months.value||0,f=+fee.value||0;let interest=pr*r/100*m;db.loans.push({id:Date.now(),name:loanName.value,phone:loanPhone.value,principal:pr,fee:f,rate:r,months:m,interest:interest,total:pr+interest+f,paid:0,date:loanDate.value,due:due.value,notes:loanNotes.value,status:"Active",by_name:user});save();alert("Loan Saved")}
-function payLoan(id){let amt=+prompt("Payment amount?");if(!amt)return;let l=db.loans.find(x=>x.id===id);l.paid=(+l.paid||0)+amt;if(l.paid>=l.total)l.status="Paid";save()}
+function show(id){
+ ["home","dashboard","capital","loans","settings","lender"].forEach(x=>{let e=document.getElementById(x);if(e)e.classList.toggle("hidden",x!==id)});
+ document.getElementById("homeBreak").classList.toggle("hidden",id!=="home");
+ ["home","dashboard","capital","loans","settings"].forEach(x=>{let b=document.getElementById("n-"+x);if(b)b.classList.toggle("active",x===id)});
+ if(id==="lender")document.getElementById("settings").classList.add("hidden");
+}
+function calcLoan(){let pr=+principal.value||0,feeV=+fee.value||0,r=+rate.value||0,m=+months.value||0;
+ let interest=pr*r/100*m;let give=pr-feeV;let total=pr+interest;
+ document.getElementById("calcGive").textContent=give.toLocaleString();
+ document.getElementById("calcInt").textContent=interest.toLocaleString();
+ document.getElementById("calcTotal").textContent=total.toLocaleString();
+ return {interest,total,give,fee:feeV};
+}
+function addCapital(){
+ let amt=+capAmount.value||0;if(!amt)return alert("Enter Amount");
+ let kind=capKind.value;let nm=kind==="Lender Capital"?capName.value.trim():"";
+ db.capital.push({id:Date.now(),kind:kind,type:capType.value,name:nm,amount:amt,date:capDate.value,note:capNote.value,by_name:user});save();alert("Capital Saved");
+}
+function addLender(){if(!lenName.value||!lenAmount.value)return alert("Name + Amount required");
+ db.lenders.push({id:Date.now(),name:lenName.value,amount:+lenAmount.value,date:lenDate.value,interest:+lenInterest.value||0,phone:lenPhone.value,duration:lenDuration.value,due:lenDue.value});save();alert("Lender Added");
+}
+function addLoan(){let pr=+principal.value||0;if(!pr||!loanName.value)return alert("Client Name + Principal required");
+ let c=calcLoan();
+ db.loans.push({id:Date.now(),name:loanName.value,phone:loanPhone.value,principal:pr,fee:c.fee,rate:+rate.value||0,months:+months.value||0,interest:c.interest,total:c.total,give:c.give,paid:0,date:loanDate.value,due:due.value,notes:loanNotes.value,status:"Active",by_name:user});save();alert("Loan Saved - Give borrower "+c.give.toLocaleString()+" UGX");
+}
+function payLoan(id){let amt=+prompt("Payment amount UGX?");if(!amt)return;let l=db.loans.find(x=>x.id===id);l.paid=(+l.paid||0)+amt;if(l.paid>=l.total)l.status="Paid";save()}
+function renewLoan(id){let old=db.loans.find(x=>x.id===id);loanName.value=old.name;loanPhone.value=old.phone||"";principal.value=old.principal;fee.value=old.fee||0;rate.value=old.rate;months.value=old.months;calcLoan();show('loans');alert("Renew: Check details and tap Add Loan for same person");}
 function render(){
  let capIn=db.capital.filter(c=>c.type==="Capital In").reduce((s,c)=>s+ +c.amount,0);
  let capOut=db.capital.filter(c=>c.type==="Capital Out").reduce((s,c)=>s+ +c.amount,0);
- summary.innerHTML=`<div class="row">Capital In: <b>${capIn}</b></div><div class="row">Capital Out: <b>${capOut}</b></div><div class="row">Balance: <b>${capIn-capOut}</b></div><div class="row">Loans: <b>${db.loans.length}</b></div>`;
- capList.innerHTML=db.capital.slice().reverse().map(c=>`<div class="row"><b>${c.type}</b> ${c.name} - ${c.amount}<br><small>${c.date||""} ${c.note||""} by ${c.by_name||""}</small></div>`).join("");
- loanList.innerHTML=db.loans.slice().reverse().map(l=>`<div class="row"><b>${l.name}</b> ${l.phone||""}<br>Total: ${l.total} Paid: ${l.paid} Balance: ${l.total-l.paid}<br><small>Due: ${l.due||""} Status: ${l.status}</small><button onclick="payLoan(${l.id})">Add Payment</button></div>`).join("");
+ let active=db.loans.filter(l=>l.status!=="Paid");
+ let lent=db.loans.reduce((s,l)=>s+ +l.principal,0);
+ let collected=db.loans.reduce((s,l)=>s+ +l.paid,0);
+ document.getElementById("hCapital").textContent=(capIn-capOut).toLocaleString()+" UGX";
+ document.getElementById("hActive").textContent=active.length;
+ document.getElementById("hLent").textContent=lent.toLocaleString()+" UGX";
+ document.getElementById("hCollected").textContent=collected.toLocaleString()+" UGX";
+ document.getElementById("homeBreakList").innerHTML=db.capital.length?db.capital.slice(-3).reverse().map(c=>`<div class="row"><b>${c.kind||""} ${c.type}</b> ${c.name?c.name+" - ":""}${c.amount.toLocaleString()} UGX<br><small>${c.date||""} ${c.note||""}</small></div>`).join(""):"No capital yet";
+ capList.innerHTML=db.capital.slice().reverse().map(c=>`<div class="row"><b>${c.kind||""} - ${c.type}</b> ${c.name?c.name+" - ":""}${(+c.amount).toLocaleString()} UGX<br><small>${c.date||""} ${c.note||""} by ${c.by_name||""}</small></div>`).join("")||"No capital yet";
+ loanList.innerHTML=db.loans.slice().reverse().map(l=>`<div class="row"><b>${l.name}</b> ${l.phone||""}<br>Principal: ${(+l.principal).toLocaleString()} Fee: ${(+l.fee||0).toLocaleString()} Gave: ${(+l.give||0).toLocaleString()}<br>Total: ${(+l.total).toLocaleString()} Paid: ${(+l.paid).toLocaleString()} Balance: ${(+l.total-(+l.paid)).toLocaleString()}<br><small>Due: ${l.due||""} Status: ${l.status} • ${l.notes||""}</small><br><button onclick="payLoan(${l.id})">Add Payment</button>${l.status==="Paid"?`<button class="blue" onclick="renewLoan(${l.id})">Renew → New Loan Same Person</button>`:""}</div>`).join("")||"No loans yet";
+ lenderList.innerHTML=db.lenders.slice().reverse().map(l=>`<div class="row"><b>${l.name}</b> - ${(+l.amount).toLocaleString()} UGX<br><small>${l.date||""} Interest ${l.interest}% Phone ${l.phone||""} Duration ${l.duration||""} Due ${l.due||""}</small></div>`).join("")||"No lenders yet";
+ let monthsMap={};
+ db.loans.forEach(l=>{let k=(l.date||"").slice(0,7)||"No date";if(!monthsMap[k])monthsMap[k]={lent:0,collected:0,int:0,fee:0};monthsMap[k].lent+=+l.principal;monthsMap[k].collected+=+l.paid;monthsMap[k].int+=+l.interest;monthsMap[k].fee+=+l.fee||0});
+ dashList.innerHTML=Object.keys(monthsMap).sort().reverse().map(k=>`<div class="row"><b>${k}</b><br>Loans Given: ${monthsMap[k].lent.toLocaleString()} UGX<br>Collected: ${monthsMap[k].collected.toLocaleString()} UGX<br>Interest Earned: ${monthsMap[k].int.toLocaleString()} UGX<br>Processing Fees: ${monthsMap[k].fee.toLocaleString()} UGX</div>`).join("")||"No data yet";
 }
 function shareLink(){navigator.clipboard&&navigator.clipboard.writeText(location.href);alert("Link copied: "+location.href)}
 function backup(){let b=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FID-backup.json";a.click()}
