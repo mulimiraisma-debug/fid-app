@@ -30,7 +30,7 @@ nav button.active{color:#0b7a43;font-weight:bold}
 .twoBtns{display:flex;gap:8px}.twoBtns button{flex:1}
 .renewNote{background:#fff3cd;padding:12px;border-radius:10px;font-weight:bold;margin:6px 0}
 </style></head><body>
-<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.2 • UGX • Logged in: <span id="headUser">-</span></div></header>
+<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.3 • UGX • Logged in: <span id="headUser">-</span></div></header>
 
 <div id="auth" class="card">
 <h2 id="authTitle" style="font-size:26px;margin:6px 0 14px">Login</h2>
@@ -65,7 +65,6 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <div id="capital" class="card hidden"><h2>Capital</h2>
 <button class="bigBtn" onclick="openAdminCapital()">Administrator Capital<br><b id="btnAdminAmt">0 UGX</b><br><small>Tap to add / edit • Investment Amount + Date</small></button>
 <button class="bigBtn blue" onclick="openLendersCapital()">Total Lenders Capital<br><b id="btnLenderAmt">0 UGX</b><br><small>Display only • Lenders are added in Loans → Lenders Capital</small></button>
-
 <div id="adminCapitalView" class="hidden" style="margin-top:10px">
 <h3 style="margin:6px 0">Administrator Capital</h3>
 <input id="capAmount" type="text" inputmode="numeric" placeholder="Investment Amount UGX" oninput="fmtInput(this);onCapTyping()">
@@ -75,7 +74,6 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <div id="capList"></div>
 <button class="gray" onclick="closeCapitalViews()">Back</button>
 </div>
-
 <div id="lendersCapitalView" class="hidden" style="margin-top:10px">
 <h3 style="margin:6px 0">Total Lenders Capital — Display Only</h3>
 <div id="lendersCapitalList"></div>
@@ -85,9 +83,8 @@ nav button.active{color:#0b7a43;font-weight:bold}
 
 <div id="loans" class="card hidden"><h2>Loans</h2>
 <div class="tabs"><button id="tabBorrowers" onclick="showLoanTab('borrowers')">Borrowers</button><button id="tabLenders" class="off" onclick="showLoanTab('lenders')">Lenders Capital</button></div>
-
 <div id="borrowersView">
-<div id="renewNote" class="renewNote hidden">🔁 RENEW MODE — Old loan stays Active. Fill the blank boxes below to create a new separate loan. <button class="gray" onclick="cancelRenew()">Cancel Renew</button></div>
+<div id="renewNote" class="renewNote hidden">🔁 RENEW MODE — Old loan will become Renewed (not Active). Its outstanding moves to this new loan. <button class="gray" onclick="cancelRenew()">Cancel Renew</button></div>
 <input id="loanName" placeholder="Client Name - type to see suggestions" autocomplete="off" oninput="onLoanTyping();suggestName()">
 <div id="nameSuggest" class="suggest hidden"></div>
 <input id="loanPhone" placeholder="Phone - type to see suggestions" autocomplete="off" oninput="suggestPhone()">
@@ -97,8 +94,9 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <input id="fee" type="text" inputmode="numeric" placeholder="Processing Fee - MANUAL UGX" oninput="fmtInput(this);calcLoan()">
 <input id="rate" type="number" placeholder="Interest per Month % " oninput="calcLoan()">
 <input id="months" type="number" placeholder="Months" oninput="calcLoan()">
+<div id="renewInterestRow" class="hidden"><label><b>Interest % per month on Balance — Display Only</b></label><input id="renewInterestBalance" type="text" placeholder="Interest on Balance" disabled><label><b>Interest % per month on Principal — Display Only</b></label><input id="renewInterestPrincipal" type="text" placeholder="Interest on Principal" disabled></div>
 <input id="loanDate" type="date"><input id="due" type="date"><input id="loanNotes" placeholder="Short Notes">
-<div id="loanCalc" style="background:#e8f5ec;padding:12px;border-radius:10px;margin:8px 0"><b>Give borrower:</b> <span id="calcGive">0</span> UGX<br><b>Interest:</b> <span id="calcInt">0</span> UGX<br><b>Total to repay:</b> <span id="calcTotal">0</span> UGX<br><small>Borrower gets Principal - Fee, repays Principal + Interest. Interest charged on Principal Requested.</small></div>
+<div id="loanCalc" style="background:#e8f5ec;padding:12px;border-radius:10px;margin:8px 0"><b>Give borrower:</b> <span id="calcGive">0</span> UGX<br><b>Interest:</b> <span id="calcInt">0</span> UGX<br><b>Total to repay:</b> <span id="calcTotal">0</span> UGX<br><small id="calcNote">Borrower gets Principal - Fee, repays Principal + Interest</small></div>
 <button id="addLoanBtn" onclick="addLoan()">Add Loan</button>
 <hr>
 <input id="borrowerSearch" placeholder="🔍 Search borrower - type name" autocomplete="off" oninput="render()">
@@ -108,7 +106,6 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <button class="gray hidden" id="cancelSelectBtn" onclick="cancelSelect()">Cancel</button>
 <div id="loanList"></div>
 </div>
-
 <div id="lendersView" class="hidden">
 <input id="lenName" placeholder="Lender Name" oninput="onLenderTyping()"><input id="lenAmount" type="text" inputmode="numeric" placeholder="Amount UGX" oninput="fmtInput(this)">
 <input id="lenDate" type="date"><input id="lenInterest" type="number" placeholder="Interest % per month">
@@ -140,8 +137,10 @@ nav button.active{color:#0b7a43;font-weight:bold}
 12. Capital page = 2 buttons: Administrator Capital (shows amount, tap to add/edit) + Total Lenders Capital (shows amount, display only). Lenders are added in Loans → Lenders Capital.<br>
 13. Administrator Capital form = Investment Amount + Date of Investment + Add Capital → after Add, button becomes New Capital + form stays blank.<br>
 14. Home Total Capital = Administrator Capital + Lenders Capital, display only — not a button to add.<br>
-15. Every loan shows 2 buttons: Add Payment + Renew. Renew does NOT close or pay the old loan. Old loan stays Active.<br>
-16. Renew form: Name / Phone / Interest % / Short Notes + Balance Payment (old loan balance) are filled + locked / not editable. Principal Requested / Processing Fee / Months / Requested Date / Due Date are blank + editable. Interest is charged on Principal Requested. Balance Payment = Total − Paid on old loan.<br>
+15. Every loan shows 2 buttons: Add Payment + Renew. After Renew is saved, old loan is NOT Active, status = Renewed, NOT Paid. Its outstanding moves to the new loan, counted once.<br>
+16. Renew form: Name / Phone / Interest % / Short Notes + Balance Payment (old loan balance) are filled + locked / not editable. Principal Requested / Processing Fee / Months / Requested Date / Due Date are blank + editable. Balance Payment = Total − Paid on old loan.<br>
+17. Renew form adds: Interest % per month on Balance + Interest % per month on Principal — display only, calculated automatically.<br>
+18. RENEW MATH — WHOLE APP: Total to repay (new loan) = Old Balance + Interest on Balance + New Principal + Interest on Principal. Give borrower = New Principal − Processing Fee. Interest on Balance = Balance × Interest % × Months. Interest on Principal = New Principal × Interest % × Months. Renewed old loans are excluded from Active Loans and Outstanding (to avoid double counting). Home, Dashboard, Available for Lending all use this math.<br>
 <b>Nothing changes unless owner says to change it.</b><br><button onclick="toggleTerms()">Back</button></div>
 <button class="red" onclick="logout()" style="margin-top:12px">Logout</button></div>
 
@@ -237,15 +236,28 @@ function show(id){
  document.getElementById("homeBreak").classList.toggle("hidden",id!=="home");
  ["home","dashboard","capital","loans","settings"].forEach(x=>{let b=document.getElementById("n-"+x);if(b)b.classList.toggle("active",x===id)});
 }
-function calcLoan(){let pr=num(principal.value),feeV=num(fee.value),r=num(rate.value),m=num(months.value);
- let interest=pr*r/100*m;let give=pr-feeV;let total=pr+interest;
+function calcLoan(){
+ let pr=num(principal.value),feeV=num(fee.value),r=num(rate.value),m=num(months.value);
+ let bal=renewMode?num(renewBalance.value):0;
+ let intBal=bal*r/100*m;
+ let intPrinc=pr*r/100*m;
+ let interest=renewMode?(intBal+intPrinc):intPrinc;
+ let give=pr-feeV;
+ let total=renewMode?(bal+intBal+pr+intPrinc):(pr+interest);
  document.getElementById("calcGive").textContent=fmt(give);
  document.getElementById("calcInt").textContent=fmt(interest);
  document.getElementById("calcTotal").textContent=fmt(total);
- return {interest,total,give,fee:feeV};
+ if(renewMode){
+   document.getElementById("renewInterestBalance").value=fmt(intBal)+" UGX";
+   document.getElementById("renewInterestPrincipal").value=fmt(intPrinc)+" UGX";
+   document.getElementById("calcNote").textContent="RENEW: Total = Old Balance + Interest on Balance + New Principal + Interest on Principal. Give = New Principal - Fee.";
+ } else {
+   document.getElementById("calcNote").textContent="Borrower gets Principal - Fee, repays Principal + Interest";
+ }
+ return {interest,total,give,fee:feeV,intBal,intPrinc,balanceCarried:bal};
 }
 function clearLoanForm(){loanName.value="";loanPhone.value="";principal.value="";fee.value="";rate.value="";months.value="";loanDate.value="";due.value="";loanNotes.value="";if(document.getElementById("renewBalance"))document.getElementById("renewBalance").value="";calcLoan();}
-function unlockRenewFields(){renewMode=false;renewSourceId=null;loanName.disabled=false;loanPhone.disabled=false;rate.disabled=false;loanNotes.disabled=false;document.getElementById("renewBalanceRow").classList.add("hidden");document.getElementById("renewNote").classList.add("hidden");}
+function unlockRenewFields(){renewMode=false;renewSourceId=null;loanName.disabled=false;loanPhone.disabled=false;rate.disabled=false;loanNotes.disabled=false;document.getElementById("renewBalanceRow").classList.add("hidden");document.getElementById("renewInterestRow").classList.add("hidden");document.getElementById("renewNote").classList.add("hidden");calcLoan();}
 function cancelRenew(){unlockRenewFields();clearLoanForm();loanMode="add";document.getElementById("addLoanBtn").textContent="Add Loan";}
 function onLoanTyping(){if(loanMode==="new" && loanName.value.trim()){loanMode="add";let btn=document.getElementById("addLoanBtn"); if(btn)btn.textContent="Add Loan";}}
 function clearLenderForm(){lenName.value="";lenAmount.value="";lenDate.value="";lenInterest.value="";lenPhone.value="";lenDuration.value="";lenDue.value="";}
@@ -276,9 +288,15 @@ function addLoan(){
  let pr=num(principal.value);
  if(!pr||!loanName.value){savingLoan=false; if(btn){btn.disabled=false;btn.textContent="Add Loan";} return alert("Client Name + Principal required");}
  let c=calcLoan();
- db.loans.push({id:Date.now()+Math.floor(Math.random()*1000),name:loanName.value,phone:loanPhone.value,principal:pr,fee:c.fee,rate:num(rate.value),months:num(months.value),interest:c.interest,total:c.total,give:c.give,paid:0,date:loanDate.value,due:due.value,notes:loanNotes.value,status:"Active",by_name:user});
- let gave=c.give; let wasRenew=renewMode; clearLoanForm(); unlockRenewFields(); save();
- alert(wasRenew?"Renewed Loan Saved - Give borrower "+fmt(gave)+" UGX. Old loan still Active.":"Loan Saved - Give borrower "+fmt(gave)+" UGX");
+ let wasRenew=renewMode, oldId=renewSourceId;
+ // Close old loan ONLY when new loan is saved
+ if(wasRenew && oldId){
+   let old=db.loans.find(x=>x.id===oldId);
+   if(old){old.status="Renewed";}
+ }
+ db.loans.push({id:Date.now()+Math.floor(Math.random()*1000),name:loanName.value,phone:loanPhone.value,principal:pr,fee:c.fee,rate:num(rate.value),months:num(months.value),interest:c.interest,total:c.total,give:c.give,paid:0,date:loanDate.value,due:due.value,notes:loanNotes.value,status:"Active",by_name:user,balanceCarried:wasRenew?c.balanceCarried:0,intBal:wasRenew?c.intBal:0,intPrinc:wasRenew?c.intPrinc:0,renewedFrom:wasRenew?oldId:null});
+ let gave=c.give; clearLoanForm(); unlockRenewFields(); save();
+ alert(wasRenew?"Renewed Loan Saved - Give borrower "+fmt(gave)+" UGX. Old loan is now Renewed (not Active). Old balance moved to new loan.":"Loan Saved - Give borrower "+fmt(gave)+" UGX");
  loanMode="new";
  setTimeout(()=>{savingLoan=false; if(btn){btn.disabled=false;btn.textContent="+ Add New Loan";}},300);
 }
@@ -286,20 +304,18 @@ function payLoan(id){let amt=num(prompt("Payment amount UGX?"));if(!amt)return;l
 function renewLoan(id){
  let old=db.loans.find(x=>x.id===id); if(!old)return;
  renewMode=true; renewSourceId=id; loanMode="add";
- // Locked + filled
  loanName.value=old.name; loanPhone.value=old.phone||""; rate.value=old.rate; loanNotes.value=old.notes||"";
  loanName.disabled=true; loanPhone.disabled=true; rate.disabled=true; loanNotes.disabled=true;
- // Balance box - old loan balance, display only
  let bal=num(old.total)-num(old.paid);
  document.getElementById("renewBalance").value=fmt(bal)+" UGX";
  document.getElementById("renewBalanceRow").classList.remove("hidden");
+ document.getElementById("renewInterestRow").classList.remove("hidden");
  document.getElementById("renewNote").classList.remove("hidden");
- // Blank + editable
  principal.value=""; fee.value=""; months.value=""; loanDate.value=""; due.value=""; calcLoan();
  document.getElementById("addLoanBtn").textContent="Add Loan";
  showLoanTab('borrowers'); show('loans');
  window.scrollTo({top:0,behavior:"smooth"});
- alert("Renew: Old loan stays Active. Balance is "+fmt(bal)+" UGX. Fill Principal, Fee, Months, Dates for the NEW loan.");
+ alert("Renew: Old loan will become Renewed when you save. Balance "+fmt(bal)+" UGX moves to new loan. Fill Principal, Fee, Months, Dates for the NEW loan.");
 }
 function sortedLoans(){
  return db.loans.slice().sort((a,b)=>{let da=a.date||"",dbd=b.date||"";if(da===dbd)return b.id-a.id;if(!da)return 1;if(!dbd)return -1;return dbd.localeCompare(da);});
@@ -308,12 +324,13 @@ function render(){
  let adminCap=adminCapitalTotal();
  let lendersCap=lendersCapitalTotal();
  let capTotal=adminCap+lendersCap;
- let active=db.loans.filter(l=>l.status!=="Paid");
- let lent=db.loans.reduce((s,l)=>s+num(l.principal),0);
+ let active=db.loans.filter(l=>l.status==="Active");
+ let countLoans=db.loans.filter(l=>l.status!=="Renewed");
+ let lent=countLoans.reduce((s,l)=>s+num(l.principal),0);
  let collected=db.loans.reduce((s,l)=>s+num(l.paid),0);
- let fees=db.loans.reduce((s,l)=>s+num(l.fee),0);
- let totalRepay=db.loans.reduce((s,l)=>s+num(l.total),0);
- let outstanding=totalRepay-collected;
+ let fees=countLoans.reduce((s,l)=>s+num(l.fee),0);
+ let totalRepay=active.reduce((s,l)=>s+num(l.total),0)+db.loans.filter(l=>l.status==="Paid").reduce((s,l)=>s+num(l.total),0);
+ let outstanding=active.reduce((s,l)=>s+(num(l.total)-num(l.paid)),0);
  let available=capTotal-outstanding;
  document.getElementById("hCapital").textContent=fmt(capTotal)+" UGX";
  document.getElementById("hActive").textContent=active.length;
@@ -330,10 +347,10 @@ function render(){
  let q=(document.getElementById("borrowerSearch")?document.getElementById("borrowerSearch").value.trim().toLowerCase():"");
  let list=sortedLoans();
  if(q) list=list.filter(l=>(l.name||"").toLowerCase().includes(q)||(l.phone||"").includes(q));
- loanList.innerHTML=list.map(l=>`<div class="row selRow">${selectMode?`<input type="checkbox" class="selBox" ${selectedIds.has(String(l.id))?"checked":""} onchange="onCheck(${l.id},this)">`:""}<div style="flex:1"><b>${l.name}</b> ${l.phone||""}<br>Principal: ${fmt(l.principal)} Fee: ${fmt(l.fee)} Gave: ${fmt(l.give)}<br>Total: ${fmt(l.total)} Paid: ${fmt(l.paid)} Balance: ${fmt(num(l.total)-num(l.paid))}<br><small>Date: ${l.date||""} Due: ${l.due||""} Status: ${l.status} • ${l.notes||""}</small><br><div class="twoBtns"><button onclick="payLoan(${l.id})">Add Payment</button><button class="blue" onclick="renewLoan(${l.id})">Renew</button></div></div></div>`).join("")||"No loans yet";
+ loanList.innerHTML=list.map(l=>`<div class="row selRow">${selectMode?`<input type="checkbox" class="selBox" ${selectedIds.has(String(l.id))?"checked":""} onchange="onCheck(${l.id},this)">`:""}<div style="flex:1"><b>${l.name}</b> ${l.phone||""}<br>Principal: ${fmt(l.principal)} Fee: ${fmt(l.fee)} Gave: ${fmt(l.give)}${num(l.balanceCarried)?`<br>Balance Carried: ${fmt(l.balanceCarried)} Interest on Balance: ${fmt(l.intBal)} Interest on Principal: ${fmt(l.intPrinc)}`:""}<br>Total: ${fmt(l.total)} Paid: ${fmt(l.paid)} Balance: ${l.status==="Renewed"?"0 (Moved to renewed loan)":fmt(num(l.total)-num(l.paid))}<br><small>Date: ${l.date||""} Due: ${l.due||""} Status: ${l.status} • ${l.notes||""}</small><br><div class="twoBtns"><button onclick="payLoan(${l.id})">Add Payment</button><button class="blue" onclick="renewLoan(${l.id})">Renew</button></div></div></div>`).join("")||"No loans yet";
  lenderList.innerHTML=db.lenders.slice().reverse().map(l=>`<div class="row"><b>${l.name}</b> - ${fmt(l.amount)} UGX<br><small>${l.date||""} Interest ${l.interest}% per month Phone ${l.phone||""} Duration ${l.duration||""} Due ${l.due||""}</small></div>`).join("")||"No lenders yet";
  let monthsMap={};
- db.loans.forEach(l=>{let k=(l.date||"").slice(0,7)||"No date";if(!monthsMap[k])monthsMap[k]={lent:0,collected:0,int:0,fee:0};monthsMap[k].lent+=num(l.principal);monthsMap[k].collected+=num(l.paid);monthsMap[k].int+=num(l.interest);monthsMap[k].fee+=num(l.fee);});
+ db.loans.forEach(l=>{if(l.status==="Renewed")return;let k=(l.date||"").slice(0,7)||"No date";if(!monthsMap[k])monthsMap[k]={lent:0,collected:0,int:0,fee:0};monthsMap[k].lent+=num(l.principal);monthsMap[k].collected+=num(l.paid);monthsMap[k].int+=num(l.interest);monthsMap[k].fee+=num(l.fee);});
  dashList.innerHTML=Object.keys(monthsMap).sort().reverse().map(k=>`<div class="row"><b>${k}</b><br>Loans Given: ${fmt(monthsMap[k].lent)} UGX<br>Collected: ${fmt(monthsMap[k].collected)} UGX<br>Interest Earned: ${fmt(monthsMap[k].int)} UGX<br>Processing Fees: ${fmt(monthsMap[k].fee)} UGX</div>`).join("")||"No data yet";
 }
 function shareLink(){navigator.clipboard&&navigator.clipboard.writeText(location.href);alert("Link copied: "+location.href)}
