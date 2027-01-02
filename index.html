@@ -12,7 +12,7 @@ header b{font-size:24px}header div{font-size:14px;opacity:.9}
 input,select,button{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #ccc;font-size:17px}
 input:disabled{background:#eee;color:#333}
 button{background:#0b7a43;color:#fff;border:0;font-weight:bold;cursor:pointer}
-button.blue{background:#1769aa}button.gray{background:#555}button.red{background:#c0392b}button:disabled{opacity:.4}
+button.blue{background:#1769aa}button.gray{background:#555}button.red{background:#c0392b}button.yellow{background:#ffcc00;color:#111}button:disabled{opacity:.6}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:10}
 nav button{background:none;color:#333;font-weight:normal;padding:14px 2px;font-size:14px}
 nav button.active{color:#0b7a43;font-weight:bold}
@@ -30,7 +30,7 @@ nav button.active{color:#0b7a43;font-weight:bold}
 .twoBtns{display:flex;gap:8px}.twoBtns button{flex:1}
 .renewNote{background:#fff3cd;padding:12px;border-radius:10px;font-weight:bold;margin:6px 0}
 </style></head><body>
-<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.4 • UGX • Logged in: <span id="headUser">-</span></div></header>
+<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.5 • UGX • Logged in: <span id="headUser">-</span></div></header>
 
 <div id="auth" class="card">
 <h2 id="authTitle" style="font-size:26px;margin:6px 0 14px">Login</h2>
@@ -142,6 +142,7 @@ nav button.active{color:#0b7a43;font-weight:bold}
 17. Renew form adds: Interest % per month on Balance + Interest % per month on Principal — display only, calculated automatically.<br>
 18. RENEW MATH — WHOLE APP: Total to repay (new loan) = Old Balance + Interest on Balance + New Principal + Interest on Principal. Give borrower = New Principal − Processing Fee. Interest on Balance = Balance × Interest % × Months. Interest on Principal = New Principal × Interest % × Months. Renewed old loans are excluded from Active Loans and Outstanding (to avoid double counting). Home, Dashboard, Available for Lending all use this math.<br>
 19. RENEW DATE: In Renew, Requested Date / Loan Date is automatically filled with the old loan's Due Date. It stays editable. Due Date for the new loan stays blank for you to fill.<br>
+20. BALANCE 0 = NIL: If a loan Balance = 0 (Paid, or Renewed / moved), its Add Payment button becomes Nil, Yellow colour, disabled, does nothing. If Balance > 0, button stays Add Payment (green).<br>
 <b>Nothing changes unless owner says to change it.</b><br><button onclick="toggleTerms()">Back</button></div>
 <button class="red" onclick="logout()" style="margin-top:12px">Logout</button></div>
 
@@ -300,7 +301,7 @@ function addLoan(){
  loanMode="new";
  setTimeout(()=>{savingLoan=false; if(btn){btn.disabled=false;btn.textContent="+ Add New Loan";}},300);
 }
-function payLoan(id){let amt=num(prompt("Payment amount UGX?"));if(!amt)return;let l=db.loans.find(x=>x.id===id);l.paid=(num(l.paid))+amt;if(l.paid>=l.total)l.status="Paid";save()}
+function payLoan(id){let l=db.loans.find(x=>x.id===id);if(!l)return;let bal=l.status==="Renewed"?0:(num(l.total)-num(l.paid));if(bal<=0){alert("Nil — Nothing to pay. Balance is 0.");return;}let amt=num(prompt("Payment amount UGX?"));if(!amt)return;l.paid=(num(l.paid))+amt;if(l.paid>=l.total)l.status="Paid";save()}
 function renewLoan(id){
  let old=db.loans.find(x=>x.id===id); if(!old)return;
  renewMode=true; renewSourceId=id; loanMode="add";
@@ -312,7 +313,6 @@ function renewLoan(id){
  document.getElementById("renewInterestRow").classList.remove("hidden");
  document.getElementById("renewNote").classList.remove("hidden");
  principal.value=""; fee.value=""; months.value=""; due.value="";
- // RULE 19: Requested Date auto-filled = Old Loan Due Date, still editable
  loanDate.value=old.due||"";
  calcLoan();
  document.getElementById("addLoanBtn").textContent="Add Loan";
@@ -350,7 +350,7 @@ function render(){
  let q=(document.getElementById("borrowerSearch")?document.getElementById("borrowerSearch").value.trim().toLowerCase():"");
  let list=sortedLoans();
  if(q) list=list.filter(l=>(l.name||"").toLowerCase().includes(q)||(l.phone||"").includes(q));
- loanList.innerHTML=list.map(l=>`<div class="row selRow">${selectMode?`<input type="checkbox" class="selBox" ${selectedIds.has(String(l.id))?"checked":""} onchange="onCheck(${l.id},this)">`:""}<div style="flex:1"><b>${l.name}</b> ${l.phone||""}<br>Principal: ${fmt(l.principal)} Fee: ${fmt(l.fee)} Gave: ${fmt(l.give)}${num(l.balanceCarried)?`<br>Balance Carried: ${fmt(l.balanceCarried)} Interest on Balance: ${fmt(l.intBal)} Interest on Principal: ${fmt(l.intPrinc)}`:""}<br>Total: ${fmt(l.total)} Paid: ${fmt(l.paid)} Balance: ${l.status==="Renewed"?"0 (Moved to renewed loan)":fmt(num(l.total)-num(l.paid))}<br><small>Date: ${l.date||""} Due: ${l.due||""} Status: ${l.status} • ${l.notes||""}</small><br><div class="twoBtns"><button onclick="payLoan(${l.id})">Add Payment</button><button class="blue" onclick="renewLoan(${l.id})">Renew</button></div></div></div>`).join("")||"No loans yet";
+ loanList.innerHTML=list.map(l=>{let bal=l.status==="Renewed"?0:(num(l.total)-num(l.paid));let payBtn=bal<=0?`<button class="yellow" disabled>Nil</button>`:`<button onclick="payLoan(${l.id})">Add Payment</button>`;return `<div class="row selRow">${selectMode?`<input type="checkbox" class="selBox" ${selectedIds.has(String(l.id))?"checked":""} onchange="onCheck(${l.id},this)">`:""}<div style="flex:1"><b>${l.name}</b> ${l.phone||""}<br>Principal: ${fmt(l.principal)} Fee: ${fmt(l.fee)} Gave: ${fmt(l.give)}${num(l.balanceCarried)?`<br>Balance Carried: ${fmt(l.balanceCarried)} Interest on Balance: ${fmt(l.intBal)} Interest on Principal: ${fmt(l.intPrinc)}`:""}<br>Total: ${fmt(l.total)} Paid: ${fmt(l.paid)} Balance: ${l.status==="Renewed"?"0 (Moved to renewed loan)":fmt(bal)}<br><small>Date: ${l.date||""} Due: ${l.due||""} Status: ${l.status} • ${l.notes||""}</small><br><div class="twoBtns">${payBtn}<button class="blue" onclick="renewLoan(${l.id})">Renew</button></div></div></div>`}).join("")||"No loans yet";
  lenderList.innerHTML=db.lenders.slice().reverse().map(l=>`<div class="row"><b>${l.name}</b> - ${fmt(l.amount)} UGX<br><small>${l.date||""} Interest ${l.interest}% per month Phone ${l.phone||""} Duration ${l.duration||""} Due ${l.due||""}</small></div>`).join("")||"No lenders yet";
  let monthsMap={};
  db.loans.forEach(l=>{if(l.status==="Renewed")return;let k=(l.date||"").slice(0,7)||"No date";if(!monthsMap[k])monthsMap[k]={lent:0,collected:0,int:0,fee:0};monthsMap[k].lent+=num(l.principal);monthsMap[k].collected+=num(l.paid);monthsMap[k].int+=num(l.interest);monthsMap[k].fee+=num(l.fee);});
