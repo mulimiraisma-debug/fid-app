@@ -10,6 +10,7 @@ header b{font-size:24px}header div{font-size:14px;opacity:.9}
 .tile{background:#e8f5ec;padding:16px 8px;border-radius:14px;text-align:center}
 .tile small{font-size:15px}.tile b{font-size:20px;display:block}
 input,select,button{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #ccc;font-size:17px}
+input:disabled{background:#eee;color:#333}
 button{background:#0b7a43;color:#fff;border:0;font-weight:bold;cursor:pointer}
 button.blue{background:#1769aa}button.gray{background:#555}button.red{background:#c0392b}button:disabled{opacity:.4}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:10}
@@ -26,8 +27,10 @@ nav button.active{color:#0b7a43;font-weight:bold}
 .suggest div:active{background:#e8f5ec}
 .tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs button.off{background:#ddd;color:#333}
 .bigBtn{padding:18px;text-align:left}.bigBtn b{font-size:20px}.bigBtn small{font-size:15px;color:#e8f5ec}
+.twoBtns{display:flex;gap:8px}.twoBtns button{flex:1}
+.renewNote{background:#fff3cd;padding:12px;border-radius:10px;font-weight:bold;margin:6px 0}
 </style></head><body>
-<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.1 • UGX • Logged in: <span id="headUser">-</span></div></header>
+<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.2 • UGX • Logged in: <span id="headUser">-</span></div></header>
 
 <div id="auth" class="card">
 <h2 id="authTitle" style="font-size:26px;margin:6px 0 14px">Login</h2>
@@ -84,16 +87,18 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <div class="tabs"><button id="tabBorrowers" onclick="showLoanTab('borrowers')">Borrowers</button><button id="tabLenders" class="off" onclick="showLoanTab('lenders')">Lenders Capital</button></div>
 
 <div id="borrowersView">
+<div id="renewNote" class="renewNote hidden">🔁 RENEW MODE — Old loan stays Active. Fill the blank boxes below to create a new separate loan. <button class="gray" onclick="cancelRenew()">Cancel Renew</button></div>
 <input id="loanName" placeholder="Client Name - type to see suggestions" autocomplete="off" oninput="onLoanTyping();suggestName()">
 <div id="nameSuggest" class="suggest hidden"></div>
 <input id="loanPhone" placeholder="Phone - type to see suggestions" autocomplete="off" oninput="suggestPhone()">
 <div id="phoneSuggest" class="suggest hidden"></div>
+<div id="renewBalanceRow" class="hidden"><label><b>Balance Payment (Old Loan Balance) — Display Only</b></label><input id="renewBalance" type="text" placeholder="Balance Payment" disabled></div>
 <input id="principal" type="text" inputmode="numeric" placeholder="Principal Requested UGX" oninput="fmtInput(this);calcLoan();onLoanTyping()">
 <input id="fee" type="text" inputmode="numeric" placeholder="Processing Fee - MANUAL UGX" oninput="fmtInput(this);calcLoan()">
 <input id="rate" type="number" placeholder="Interest per Month % " oninput="calcLoan()">
 <input id="months" type="number" placeholder="Months" oninput="calcLoan()">
 <input id="loanDate" type="date"><input id="due" type="date"><input id="loanNotes" placeholder="Short Notes">
-<div id="loanCalc" style="background:#e8f5ec;padding:12px;border-radius:10px;margin:8px 0"><b>Give borrower:</b> <span id="calcGive">0</span> UGX<br><b>Interest:</b> <span id="calcInt">0</span> UGX<br><b>Total to repay:</b> <span id="calcTotal">0</span> UGX<br><small>Borrower gets Principal - Fee, repays Principal + Interest</small></div>
+<div id="loanCalc" style="background:#e8f5ec;padding:12px;border-radius:10px;margin:8px 0"><b>Give borrower:</b> <span id="calcGive">0</span> UGX<br><b>Interest:</b> <span id="calcInt">0</span> UGX<br><b>Total to repay:</b> <span id="calcTotal">0</span> UGX<br><small>Borrower gets Principal - Fee, repays Principal + Interest. Interest charged on Principal Requested.</small></div>
 <button id="addLoanBtn" onclick="addLoan()">Add Loan</button>
 <hr>
 <input id="borrowerSearch" placeholder="🔍 Search borrower - type name" autocomplete="off" oninput="render()">
@@ -127,10 +132,16 @@ nav button.active{color:#0b7a43;font-weight:bold}
 4. Dashboard = Per Month: Loans Given, Collected, Interest Earned, Processing Fees<br>
 5. Capital page = 2 buttons: Administrator Capital (shows amount, tap to add/edit) + Total Lenders Capital (shows amount, display only). Administrator form = Investment Amount + Date of Investment + Add Capital → after Add, button becomes New Capital + form stays blank.<br>
 6. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew. DUPLICATION ALLOWED. After Add Loan, form fully clean + button becomes + Add New Loan. Loans delete by Select → tick → Delete. App remembers Name + Phone and suggests while typing. Amounts show commas while typing + displaying. Borrowers sorted by Loan Date latest at top. Borrowers Search remembers + suggests names. Loans has Borrowers | Lenders Capital tabs.<br>
-7. Fee MANUAL. Borrower gets Principal - Fee. Repays Principal + Interest.<br>
+7. Fee MANUAL. Borrower gets Principal - Fee. Repays Principal + Interest. Interest charged on Principal Requested.<br>
 8. Admins: 5, self-register, own PIN, show logged-in name<br>
 9. Lender: Name, Amount, Date, Interest % per month, Phone, Duration, Due Date. After Add Lender, form fully clean + button becomes + Add New Lender. Lenders live inside Loans → Lenders Capital, not Settings.<br>
 10. Settings: Share Live Link + All Backup + Auto Sync + Sync Now + Terms and Conditions button<br>
+11. Loans tabs: Borrowers | Lenders Capital<br>
+12. Capital page = 2 buttons: Administrator Capital (shows amount, tap to add/edit) + Total Lenders Capital (shows amount, display only). Lenders are added in Loans → Lenders Capital.<br>
+13. Administrator Capital form = Investment Amount + Date of Investment + Add Capital → after Add, button becomes New Capital + form stays blank.<br>
+14. Home Total Capital = Administrator Capital + Lenders Capital, display only — not a button to add.<br>
+15. Every loan shows 2 buttons: Add Payment + Renew. Renew does NOT close or pay the old loan. Old loan stays Active.<br>
+16. Renew form: Name / Phone / Interest % / Short Notes + Balance Payment (old loan balance) are filled + locked / not editable. Principal Requested / Processing Fee / Months / Requested Date / Due Date are blank + editable. Interest is charged on Principal Requested. Balance Payment = Total − Paid on old loan.<br>
 <b>Nothing changes unless owner says to change it.</b><br><button onclick="toggleTerms()">Back</button></div>
 <button class="red" onclick="logout()" style="margin-top:12px">Logout</button></div>
 
@@ -151,6 +162,7 @@ let user=localStorage.getItem("fid_user")||"";
 let auto=localStorage.getItem("fid_auto")!=="off";
 let savingLoan=false, savingLender=false, loanMode="add", lenderMode="add", capMode="add";
 let selectMode=false, selectedIds=new Set(), loanTab="borrowers";
+let renewMode=false, renewSourceId=null;
 document.getElementById("autoSync").checked=auto;
 function num(v){return +String(v||"").replace(/,/g,"")||0}
 function fmt(n){return Math.round(n||0).toLocaleString("en-US")}
@@ -166,7 +178,7 @@ function uniqueClients(){let map={};db.loans.forEach(l=>{let k=(l.name||"").trim
 function esc(s){return String(s||"").replace(/"/g,"&quot;");}
 function suggestName(){let q=loanName.value.trim().toLowerCase();let box=document.getElementById("nameSuggest");if(q.length<1){box.classList.add("hidden");return;}let m=uniqueClients().filter(c=>c.name.toLowerCase().includes(q)).slice(0,5);if(!m.length||(m.length===1&&m[0].name.toLowerCase()===q)){box.classList.add("hidden");return;}box.innerHTML=m.map(c=>`<div onclick="pickClient('${esc(c.name)}','${esc(c.phone)}')"><b>${esc(c.name)}</b><br><small>${esc(c.phone||"No phone")} • Tap to fill</small></div>`).join("");box.classList.remove("hidden");}
 function suggestPhone(){let q=loanPhone.value.trim();let box=document.getElementById("phoneSuggest");if(q.length<2){box.classList.add("hidden");return;}let m=uniqueClients().filter(c=>(c.phone||"").includes(q)).slice(0,5);if(!m.length){box.classList.add("hidden");return;}box.innerHTML=m.map(c=>`<div onclick="pickClient('${esc(c.name)}','${esc(c.phone)}')"><b>${esc(c.phone)}</b><br><small>${esc(c.name)} • Tap to fill</small></div>`).join("");box.classList.remove("hidden");}
-function pickClient(name,phone){loanName.value=name;loanPhone.value=phone||"";document.getElementById("nameSuggest").classList.add("hidden");document.getElementById("phoneSuggest").classList.add("hidden");onLoanTyping();}
+function pickClient(name,phone){if(renewMode)return;loanName.value=name;loanPhone.value=phone||"";document.getElementById("nameSuggest").classList.add("hidden");document.getElementById("phoneSuggest").classList.add("hidden");onLoanTyping();}
 document.addEventListener("click",function(e){if(!e.target.closest("#loanName")&&!e.target.closest("#nameSuggest"))document.getElementById("nameSuggest").classList.add("hidden");if(!e.target.closest("#loanPhone")&&!e.target.closest("#phoneSuggest"))document.getElementById("phoneSuggest").classList.add("hidden");});
 function toggleSelect(){selectMode=true;selectedIds.clear();document.getElementById("selectBtn").classList.add("hidden");document.getElementById("deleteSelectedBtn").classList.remove("hidden");document.getElementById("cancelSelectBtn").classList.remove("hidden");updateDeleteBtn();render();}
 function cancelSelect(){selectMode=false;selectedIds.clear();document.getElementById("selectBtn").classList.remove("hidden");document.getElementById("deleteSelectedBtn").classList.add("hidden");document.getElementById("cancelSelectBtn").classList.add("hidden");render();}
@@ -232,7 +244,9 @@ function calcLoan(){let pr=num(principal.value),feeV=num(fee.value),r=num(rate.v
  document.getElementById("calcTotal").textContent=fmt(total);
  return {interest,total,give,fee:feeV};
 }
-function clearLoanForm(){loanName.value="";loanPhone.value="";principal.value="";fee.value="";rate.value="";months.value="";loanDate.value="";due.value="";loanNotes.value="";calcLoan();}
+function clearLoanForm(){loanName.value="";loanPhone.value="";principal.value="";fee.value="";rate.value="";months.value="";loanDate.value="";due.value="";loanNotes.value="";if(document.getElementById("renewBalance"))document.getElementById("renewBalance").value="";calcLoan();}
+function unlockRenewFields(){renewMode=false;renewSourceId=null;loanName.disabled=false;loanPhone.disabled=false;rate.disabled=false;loanNotes.disabled=false;document.getElementById("renewBalanceRow").classList.add("hidden");document.getElementById("renewNote").classList.add("hidden");}
+function cancelRenew(){unlockRenewFields();clearLoanForm();loanMode="add";document.getElementById("addLoanBtn").textContent="Add Loan";}
 function onLoanTyping(){if(loanMode==="new" && loanName.value.trim()){loanMode="add";let btn=document.getElementById("addLoanBtn"); if(btn)btn.textContent="Add Loan";}}
 function clearLenderForm(){lenName.value="";lenAmount.value="";lenDate.value="";lenInterest.value="";lenPhone.value="";lenDuration.value="";lenDue.value="";}
 function onLenderTyping(){if(lenderMode==="new" && lenName.value.trim()){lenderMode="add";let btn=document.getElementById("addLenderBtn"); if(btn)btn.textContent="Add Lender";}}
@@ -263,13 +277,30 @@ function addLoan(){
  if(!pr||!loanName.value){savingLoan=false; if(btn){btn.disabled=false;btn.textContent="Add Loan";} return alert("Client Name + Principal required");}
  let c=calcLoan();
  db.loans.push({id:Date.now()+Math.floor(Math.random()*1000),name:loanName.value,phone:loanPhone.value,principal:pr,fee:c.fee,rate:num(rate.value),months:num(months.value),interest:c.interest,total:c.total,give:c.give,paid:0,date:loanDate.value,due:due.value,notes:loanNotes.value,status:"Active",by_name:user});
- let gave=c.give; clearLoanForm(); save();
- alert("Loan Saved - Give borrower "+fmt(gave)+" UGX");
+ let gave=c.give; let wasRenew=renewMode; clearLoanForm(); unlockRenewFields(); save();
+ alert(wasRenew?"Renewed Loan Saved - Give borrower "+fmt(gave)+" UGX. Old loan still Active.":"Loan Saved - Give borrower "+fmt(gave)+" UGX");
  loanMode="new";
  setTimeout(()=>{savingLoan=false; if(btn){btn.disabled=false;btn.textContent="+ Add New Loan";}},300);
 }
 function payLoan(id){let amt=num(prompt("Payment amount UGX?"));if(!amt)return;let l=db.loans.find(x=>x.id===id);l.paid=(num(l.paid))+amt;if(l.paid>=l.total)l.status="Paid";save()}
-function renewLoan(id){let old=db.loans.find(x=>x.id===id);loanName.value=old.name;loanPhone.value=old.phone||"";principal.value=fmt(old.principal);fee.value=fmt(old.fee||0);rate.value=old.rate;months.value=old.months;calcLoan();loanMode="add";document.getElementById("addLoanBtn").textContent="Add Loan";showLoanTab('borrowers');show('loans');alert("Renew: Check details and tap Add Loan for same person");}
+function renewLoan(id){
+ let old=db.loans.find(x=>x.id===id); if(!old)return;
+ renewMode=true; renewSourceId=id; loanMode="add";
+ // Locked + filled
+ loanName.value=old.name; loanPhone.value=old.phone||""; rate.value=old.rate; loanNotes.value=old.notes||"";
+ loanName.disabled=true; loanPhone.disabled=true; rate.disabled=true; loanNotes.disabled=true;
+ // Balance box - old loan balance, display only
+ let bal=num(old.total)-num(old.paid);
+ document.getElementById("renewBalance").value=fmt(bal)+" UGX";
+ document.getElementById("renewBalanceRow").classList.remove("hidden");
+ document.getElementById("renewNote").classList.remove("hidden");
+ // Blank + editable
+ principal.value=""; fee.value=""; months.value=""; loanDate.value=""; due.value=""; calcLoan();
+ document.getElementById("addLoanBtn").textContent="Add Loan";
+ showLoanTab('borrowers'); show('loans');
+ window.scrollTo({top:0,behavior:"smooth"});
+ alert("Renew: Old loan stays Active. Balance is "+fmt(bal)+" UGX. Fill Principal, Fee, Months, Dates for the NEW loan.");
+}
 function sortedLoans(){
  return db.loans.slice().sort((a,b)=>{let da=a.date||"",dbd=b.date||"";if(da===dbd)return b.id-a.id;if(!da)return 1;if(!dbd)return -1;return dbd.localeCompare(da);});
 }
@@ -299,7 +330,7 @@ function render(){
  let q=(document.getElementById("borrowerSearch")?document.getElementById("borrowerSearch").value.trim().toLowerCase():"");
  let list=sortedLoans();
  if(q) list=list.filter(l=>(l.name||"").toLowerCase().includes(q)||(l.phone||"").includes(q));
- loanList.innerHTML=list.map(l=>`<div class="row selRow">${selectMode?`<input type="checkbox" class="selBox" ${selectedIds.has(String(l.id))?"checked":""} onchange="onCheck(${l.id},this)">`:""}<div style="flex:1"><b>${l.name}</b> ${l.phone||""}<br>Principal: ${fmt(l.principal)} Fee: ${fmt(l.fee)} Gave: ${fmt(l.give)}<br>Total: ${fmt(l.total)} Paid: ${fmt(l.paid)} Balance: ${fmt(num(l.total)-num(l.paid))}<br><small>Date: ${l.date||""} Due: ${l.due||""} Status: ${l.status} • ${l.notes||""}</small><br><button onclick="payLoan(${l.id})">Add Payment</button>${l.status==="Paid"?`<button class="blue" onclick="renewLoan(${l.id})">Renew → New Loan Same Person</button>`:""}</div></div>`).join("")||"No loans yet";
+ loanList.innerHTML=list.map(l=>`<div class="row selRow">${selectMode?`<input type="checkbox" class="selBox" ${selectedIds.has(String(l.id))?"checked":""} onchange="onCheck(${l.id},this)">`:""}<div style="flex:1"><b>${l.name}</b> ${l.phone||""}<br>Principal: ${fmt(l.principal)} Fee: ${fmt(l.fee)} Gave: ${fmt(l.give)}<br>Total: ${fmt(l.total)} Paid: ${fmt(l.paid)} Balance: ${fmt(num(l.total)-num(l.paid))}<br><small>Date: ${l.date||""} Due: ${l.due||""} Status: ${l.status} • ${l.notes||""}</small><br><div class="twoBtns"><button onclick="payLoan(${l.id})">Add Payment</button><button class="blue" onclick="renewLoan(${l.id})">Renew</button></div></div></div>`).join("")||"No loans yet";
  lenderList.innerHTML=db.lenders.slice().reverse().map(l=>`<div class="row"><b>${l.name}</b> - ${fmt(l.amount)} UGX<br><small>${l.date||""} Interest ${l.interest}% per month Phone ${l.phone||""} Duration ${l.duration||""} Due ${l.due||""}</small></div>`).join("")||"No lenders yet";
  let monthsMap={};
  db.loans.forEach(l=>{let k=(l.date||"").slice(0,7)||"No date";if(!monthsMap[k])monthsMap[k]={lent:0,collected:0,int:0,fee:0};monthsMap[k].lent+=num(l.principal);monthsMap[k].collected+=num(l.paid);monthsMap[k].int+=num(l.interest);monthsMap[k].fee+=num(l.fee);});
