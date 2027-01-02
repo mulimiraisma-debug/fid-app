@@ -25,8 +25,9 @@ nav button.active{color:#0b7a43;font-weight:bold}
 .suggest div{padding:13px 12px;border-bottom:1px solid #eee;cursor:pointer;font-size:16px}
 .suggest div:active{background:#e8f5ec}
 .tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs button.off{background:#ddd;color:#333}
+.bigBtn{padding:18px;text-align:left}.bigBtn b{font-size:20px}.bigBtn small{font-size:15px;color:#e8f5ec}
 </style></head><body>
-<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.0 • UGX • Logged in: <span id="headUser">-</span></div></header>
+<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.1 • UGX • Logged in: <span id="headUser">-</span></div></header>
 
 <div id="auth" class="card">
 <h2 id="authTitle" style="font-size:26px;margin:6px 0 14px">Login</h2>
@@ -43,7 +44,7 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <div id="app" class="hidden">
 <div id="home" class="card"><h1 style="margin:0">Home</h1><p style="font-size:18px">Welcome, <b id="welcomeName"></b></p>
 <div class="grid">
-<div class="tile" onclick="show('capital')"><small>Total Capital</small><b id="hCapital">0 UGX</b><small>Tap for details ↓</small></div>
+<div class="tile"><small>Total Capital</small><b id="hCapital">0 UGX</b><small>Admin + Lenders • Display only</small></div>
 <div class="tile"><small>Active Loans</small><b id="hActive">0</b></div>
 <div class="tile"><small>Total Lent</small><b id="hLent">0 UGX</b></div>
 <div class="tile"><small>Collected</small><b id="hCollected">0 UGX</b></div>
@@ -59,14 +60,28 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <div id="dashboard" class="card hidden"><h2>Dashboard</h2><p>Per Month Statistics</p><div id="dashList"></div></div>
 
 <div id="capital" class="card hidden"><h2>Capital</h2>
-<select id="capKind"><option>Lender Capital</option><option>Admin Capital</option></select>
+<button class="bigBtn" onclick="openAdminCapital()">Administrator Capital<br><b id="btnAdminAmt">0 UGX</b><br><small>Tap to add / edit • Investment Amount + Date</small></button>
+<button class="bigBtn blue" onclick="openLendersCapital()">Total Lenders Capital<br><b id="btnLenderAmt">0 UGX</b><br><small>Display only • Lenders are added in Loans → Lenders Capital</small></button>
+
+<div id="adminCapitalView" class="hidden" style="margin-top:10px">
+<h3 style="margin:6px 0">Administrator Capital</h3>
+<input id="capAmount" type="text" inputmode="numeric" placeholder="Investment Amount UGX" oninput="fmtInput(this);onCapTyping()">
+<input id="capDate" type="date">
 <select id="capType"><option>Capital In</option><option>Capital Out</option></select>
-<input id="capName" placeholder="Name (Lender only - leave blank for Admin)">
-<input id="capAmount" type="text" inputmode="numeric" placeholder="Amount UGX" oninput="fmtInput(this)"><input id="capDate" type="date"><input id="capNote" placeholder="Note">
-<button onclick="addCapital()">Add Capital</button><div id="capList"></div></div>
+<button id="addCapBtn" onclick="addCapital()">Add Capital</button>
+<div id="capList"></div>
+<button class="gray" onclick="closeCapitalViews()">Back</button>
+</div>
+
+<div id="lendersCapitalView" class="hidden" style="margin-top:10px">
+<h3 style="margin:6px 0">Total Lenders Capital — Display Only</h3>
+<div id="lendersCapitalList"></div>
+<button class="gray" onclick="closeCapitalViews()">Back</button>
+</div>
+</div>
 
 <div id="loans" class="card hidden"><h2>Loans</h2>
-<div class="tabs"><button id="tabBorrowers" onclick="showLoanTab('borrowers')">Borrowers</button><button id="tabLenders" class="off" onclick="showLoanTab('lenders')">Lenders</button></div>
+<div class="tabs"><button id="tabBorrowers" onclick="showLoanTab('borrowers')">Borrowers</button><button id="tabLenders" class="off" onclick="showLoanTab('lenders')">Lenders Capital</button></div>
 
 <div id="borrowersView">
 <input id="loanName" placeholder="Client Name - type to see suggestions" autocomplete="off" oninput="onLoanTyping();suggestName()">
@@ -108,13 +123,13 @@ nav button.active{color:#0b7a43;font-weight:bold}
 <div id="termsBox" class="locked hidden"><b>🔒 LOCKED RULES - DO NOT CHANGE UNLESS OWNER SAYS</b><br>
 1. FID INVESTMENT LTD, Green + White, UGX<br>
 2. REGISTER = 3 boxes: Name / Email + PIN + Confirm PIN. LOGIN = 2 boxes: Name / Email + PIN. NO Contact box.<br>
-3. Home = 7 cards: Total Capital, Active Loans, Total Lent, Collected, Processing Fees, Outstanding Balance, Available for Lending + View Capital Details + Add New Loan + Capital Breakdown<br>
+3. Home = 7 cards: Total Capital (Admin + Lenders, display only), Active Loans, Total Lent, Collected, Processing Fees, Outstanding Balance, Available for Lending + View Capital Details + Add New Loan + Capital Breakdown<br>
 4. Dashboard = Per Month: Loans Given, Collected, Interest Earned, Processing Fees<br>
-5. Capital: Lender WITH name, Admin WITHOUT name - Amount + Date only<br>
-6. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew. DUPLICATION ALLOWED. After Add Loan, form fully clean + button becomes + Add New Loan. Loans delete by Select → tick → Delete. App remembers Name + Phone and suggests while typing. Amounts show commas while typing + displaying. Borrowers sorted by Loan Date latest at top. Borrowers Search remembers + suggests names. Loans has Borrowers | Lenders tabs.<br>
+5. Capital page = 2 buttons: Administrator Capital (shows amount, tap to add/edit) + Total Lenders Capital (shows amount, display only). Administrator form = Investment Amount + Date of Investment + Add Capital → after Add, button becomes New Capital + form stays blank.<br>
+6. Loans: Manual Fee, Months, Interest per Month, Manual Loan Date + Due Date, Short Notes, Paid = Closed + Renew. DUPLICATION ALLOWED. After Add Loan, form fully clean + button becomes + Add New Loan. Loans delete by Select → tick → Delete. App remembers Name + Phone and suggests while typing. Amounts show commas while typing + displaying. Borrowers sorted by Loan Date latest at top. Borrowers Search remembers + suggests names. Loans has Borrowers | Lenders Capital tabs.<br>
 7. Fee MANUAL. Borrower gets Principal - Fee. Repays Principal + Interest.<br>
 8. Admins: 5, self-register, own PIN, show logged-in name<br>
-9. Lender: Name, Amount, Date, Interest % per month, Phone, Duration, Due Date. After Add Lender, form fully clean + button becomes + Add New Lender. Lenders live inside Loans, not Settings.<br>
+9. Lender: Name, Amount, Date, Interest % per month, Phone, Duration, Due Date. After Add Lender, form fully clean + button becomes + Add New Lender. Lenders live inside Loans → Lenders Capital, not Settings.<br>
 10. Settings: Share Live Link + All Backup + Auto Sync + Sync Now + Terms and Conditions button<br>
 <b>Nothing changes unless owner says to change it.</b><br><button onclick="toggleTerms()">Back</button></div>
 <button class="red" onclick="logout()" style="margin-top:12px">Logout</button></div>
@@ -134,13 +149,18 @@ let db=JSON.parse(localStorage.getItem("fid_v10")||localStorage.getItem("fid_v9"
 if(!db.lenders)db.lenders=[];
 let user=localStorage.getItem("fid_user")||"";
 let auto=localStorage.getItem("fid_auto")!=="off";
-let savingLoan=false, savingLender=false, loanMode="add", lenderMode="add";
+let savingLoan=false, savingLender=false, loanMode="add", lenderMode="add", capMode="add";
 let selectMode=false, selectedIds=new Set(), loanTab="borrowers";
 document.getElementById("autoSync").checked=auto;
 function num(v){return +String(v||"").replace(/,/g,"")||0}
 function fmt(n){return Math.round(n||0).toLocaleString("en-US")}
 function fmtInput(el){let v=el.value.replace(/[^0-9]/g,""); if(!v){el.value="";return;} el.value=Number(v).toLocaleString("en-US");}
 function toggleTerms(){document.getElementById("termsBox").classList.toggle("hidden");}
+function adminCapitalTotal(){return db.capital.reduce((s,c)=>s+(c.type==="Capital Out"?-num(c.amount):num(c.amount)),0)}
+function lendersCapitalTotal(){return db.lenders.reduce((s,l)=>s+num(l.amount),0)}
+function openAdminCapital(){document.getElementById("adminCapitalView").classList.remove("hidden");document.getElementById("lendersCapitalView").classList.add("hidden");render();}
+function openLendersCapital(){document.getElementById("lendersCapitalView").classList.remove("hidden");document.getElementById("adminCapitalView").classList.add("hidden");render();}
+function closeCapitalViews(){document.getElementById("adminCapitalView").classList.add("hidden");document.getElementById("lendersCapitalView").classList.add("hidden");}
 function showLoanTab(t){loanTab=t;document.getElementById("borrowersView").classList.toggle("hidden",t!=="borrowers");document.getElementById("lendersView").classList.toggle("hidden",t!=="lenders");document.getElementById("tabBorrowers").classList.toggle("off",t!=="borrowers");document.getElementById("tabLenders").classList.toggle("off",t!=="lenders");}
 function uniqueClients(){let map={};db.loans.forEach(l=>{let k=(l.name||"").trim().toLowerCase();if(k&&!map[k])map[k]={name:l.name,phone:l.phone||""};});db.lenders.forEach(l=>{let k=(l.name||"").trim().toLowerCase();if(k&&!map[k])map[k]={name:l.name,phone:l.phone||""};});return Object.values(map);}
 function esc(s){return String(s||"").replace(/"/g,"&quot;");}
@@ -216,10 +236,14 @@ function clearLoanForm(){loanName.value="";loanPhone.value="";principal.value=""
 function onLoanTyping(){if(loanMode==="new" && loanName.value.trim()){loanMode="add";let btn=document.getElementById("addLoanBtn"); if(btn)btn.textContent="Add Loan";}}
 function clearLenderForm(){lenName.value="";lenAmount.value="";lenDate.value="";lenInterest.value="";lenPhone.value="";lenDuration.value="";lenDue.value="";}
 function onLenderTyping(){if(lenderMode==="new" && lenName.value.trim()){lenderMode="add";let btn=document.getElementById("addLenderBtn"); if(btn)btn.textContent="Add Lender";}}
+function onCapTyping(){if(capMode==="new" && num(capAmount.value)){capMode="add";let btn=document.getElementById("addCapBtn"); if(btn)btn.textContent="Add Capital";}}
 function addCapital(){
- let amt=num(capAmount.value);if(!amt)return alert("Enter Amount");
- let kind=capKind.value;let nm=kind==="Lender Capital"?capName.value.trim():"";
- db.capital.push({id:Date.now(),kind:kind,type:capType.value,name:nm,amount:amt,date:capDate.value,note:capNote.value,by_name:user});save();alert("Capital Saved");
+ let btn=document.getElementById("addCapBtn");
+ if(capMode==="new" && !num(capAmount.value)){capMode="add"; if(btn)btn.textContent="Add Capital"; capAmount.focus(); return;}
+ let amt=num(capAmount.value);if(!amt)return alert("Enter Investment Amount");
+ db.capital.push({id:Date.now(),kind:"Admin Capital",type:capType.value,name:"",amount:amt,date:capDate.value,note:"",by_name:user});
+ capAmount.value="";capDate.value="";save();alert("Administrator Capital Saved");capMode="new";
+ setTimeout(()=>{if(btn){btn.disabled=false;btn.textContent="New Capital";}},200);
 }
 function addLender(){
  let btn=document.getElementById("addLenderBtn");
@@ -250,9 +274,9 @@ function sortedLoans(){
  return db.loans.slice().sort((a,b)=>{let da=a.date||"",dbd=b.date||"";if(da===dbd)return b.id-a.id;if(!da)return 1;if(!dbd)return -1;return dbd.localeCompare(da);});
 }
 function render(){
- let capIn=db.capital.filter(c=>c.type==="Capital In").reduce((s,c)=>s+num(c.amount),0);
- let capOut=db.capital.filter(c=>c.type==="Capital Out").reduce((s,c)=>s+num(c.amount),0);
- let capTotal=capIn-capOut;
+ let adminCap=adminCapitalTotal();
+ let lendersCap=lendersCapitalTotal();
+ let capTotal=adminCap+lendersCap;
  let active=db.loans.filter(l=>l.status!=="Paid");
  let lent=db.loans.reduce((s,l)=>s+num(l.principal),0);
  let collected=db.loans.reduce((s,l)=>s+num(l.paid),0);
@@ -267,9 +291,11 @@ function render(){
  document.getElementById("hFees").textContent=fmt(fees)+" UGX";
  document.getElementById("hOutstanding").textContent=fmt(outstanding)+" UGX";
  document.getElementById("hAvailable").textContent=fmt(available)+" UGX";
- document.getElementById("homeBreakList").innerHTML=db.capital.length?db.capital.slice(-3).reverse().map(c=>`<div class="row"><b>${c.kind||""} ${c.type}</b> ${c.name?c.name+" - ":""}${fmt(c.amount)} UGX<br><small>${c.date||""} ${c.note||""}</small></div>`).join(""):"No capital yet";
- capList.innerHTML=db.capital.slice().reverse().map(c=>`<div class="row"><b>${c.kind||""} - ${c.type}</b> ${c.name?c.name+" - ":""}${fmt(c.amount)} UGX<br><small>${c.date||""} ${c.note||""} by ${c.by_name||""}</small></div>`).join("")||"No capital yet";
- // Search + sort
+ document.getElementById("btnAdminAmt").textContent=fmt(adminCap)+" UGX";
+ document.getElementById("btnLenderAmt").textContent=fmt(lendersCap)+" UGX";
+ document.getElementById("homeBreakList").innerHTML="<b>Administrator Capital:</b> "+fmt(adminCap)+" UGX<br><b>Total Lenders Capital:</b> "+fmt(lendersCap)+" UGX<br><b>Total Capital:</b> "+fmt(capTotal)+" UGX";
+ capList.innerHTML=db.capital.slice().reverse().map(c=>`<div class="row"><b>Administrator - ${c.type}</b> ${fmt(c.amount)} UGX<br><small>${c.date||""} by ${c.by_name||""}</small></div>`).join("")||"No administrator capital yet";
+ lendersCapitalList.innerHTML=db.lenders.slice().reverse().map(l=>`<div class="row"><b>${l.name}</b> - ${fmt(l.amount)} UGX<br><small>${l.date||""} Interest ${l.interest}% per month</small></div>`).join("")||"No lenders yet";
  let q=(document.getElementById("borrowerSearch")?document.getElementById("borrowerSearch").value.trim().toLowerCase():"");
  let list=sortedLoans();
  if(q) list=list.filter(l=>(l.name||"").toLowerCase().includes(q)||(l.phone||"").includes(q));
