@@ -30,7 +30,7 @@ nav button.active{color:#0b7a43;font-weight:bold}
 .twoBtns{display:flex;gap:8px}.twoBtns button{flex:1}
 .renewNote{background:#fff3cd;padding:12px;border-radius:10px;font-weight:bold;margin:6px 0}
 </style></head><body>
-<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.3 • UGX • Logged in: <span id="headUser">-</span></div></header>
+<header><b>FID V9 - Online Sync</b><div>FID INVESTMENT LTD • V11.4 • UGX • Logged in: <span id="headUser">-</span></div></header>
 
 <div id="auth" class="card">
 <h2 id="authTitle" style="font-size:26px;margin:6px 0 14px">Login</h2>
@@ -138,9 +138,10 @@ nav button.active{color:#0b7a43;font-weight:bold}
 13. Administrator Capital form = Investment Amount + Date of Investment + Add Capital → after Add, button becomes New Capital + form stays blank.<br>
 14. Home Total Capital = Administrator Capital + Lenders Capital, display only — not a button to add.<br>
 15. Every loan shows 2 buttons: Add Payment + Renew. After Renew is saved, old loan is NOT Active, status = Renewed, NOT Paid. Its outstanding moves to the new loan, counted once.<br>
-16. Renew form: Name / Phone / Interest % / Short Notes + Balance Payment (old loan balance) are filled + locked / not editable. Principal Requested / Processing Fee / Months / Requested Date / Due Date are blank + editable. Balance Payment = Total − Paid on old loan.<br>
+16. Renew form: Name / Phone / Interest % / Short Notes + Balance Payment (old loan balance) are filled + locked / not editable. Principal Requested / Processing Fee / Months / Due Date are blank + editable. Requested Date is auto-filled (see Rule 19). Balance Payment = Total − Paid on old loan.<br>
 17. Renew form adds: Interest % per month on Balance + Interest % per month on Principal — display only, calculated automatically.<br>
 18. RENEW MATH — WHOLE APP: Total to repay (new loan) = Old Balance + Interest on Balance + New Principal + Interest on Principal. Give borrower = New Principal − Processing Fee. Interest on Balance = Balance × Interest % × Months. Interest on Principal = New Principal × Interest % × Months. Renewed old loans are excluded from Active Loans and Outstanding (to avoid double counting). Home, Dashboard, Available for Lending all use this math.<br>
+19. RENEW DATE: In Renew, Requested Date / Loan Date is automatically filled with the old loan's Due Date. It stays editable. Due Date for the new loan stays blank for you to fill.<br>
 <b>Nothing changes unless owner says to change it.</b><br><button onclick="toggleTerms()">Back</button></div>
 <button class="red" onclick="logout()" style="margin-top:12px">Logout</button></div>
 
@@ -289,7 +290,6 @@ function addLoan(){
  if(!pr||!loanName.value){savingLoan=false; if(btn){btn.disabled=false;btn.textContent="Add Loan";} return alert("Client Name + Principal required");}
  let c=calcLoan();
  let wasRenew=renewMode, oldId=renewSourceId;
- // Close old loan ONLY when new loan is saved
  if(wasRenew && oldId){
    let old=db.loans.find(x=>x.id===oldId);
    if(old){old.status="Renewed";}
@@ -311,11 +311,14 @@ function renewLoan(id){
  document.getElementById("renewBalanceRow").classList.remove("hidden");
  document.getElementById("renewInterestRow").classList.remove("hidden");
  document.getElementById("renewNote").classList.remove("hidden");
- principal.value=""; fee.value=""; months.value=""; loanDate.value=""; due.value=""; calcLoan();
+ principal.value=""; fee.value=""; months.value=""; due.value="";
+ // RULE 19: Requested Date auto-filled = Old Loan Due Date, still editable
+ loanDate.value=old.due||"";
+ calcLoan();
  document.getElementById("addLoanBtn").textContent="Add Loan";
  showLoanTab('borrowers'); show('loans');
  window.scrollTo({top:0,behavior:"smooth"});
- alert("Renew: Old loan will become Renewed when you save. Balance "+fmt(bal)+" UGX moves to new loan. Fill Principal, Fee, Months, Dates for the NEW loan.");
+ alert("Renew: Requested Date auto-filled with old Due Date "+(old.due||"")+". Old loan will become Renewed when you save. Fill Principal, Fee, Months, Due Date for the NEW loan.");
 }
 function sortedLoans(){
  return db.loans.slice().sort((a,b)=>{let da=a.date||"",dbd=b.date||"";if(da===dbd)return b.id-a.id;if(!da)return 1;if(!dbd)return -1;return dbd.localeCompare(da);});
